@@ -1,0 +1,28 @@
++-------------+---------------------------------+------------+-------------------------------------+------------+------------+
+| TABLE_NAME  | INDEX_NAME                      | NON_UNIQUE | indexed_columns                     | INDEX_TYPE | IS_VISIBLE |
++-------------+---------------------------------+------------+-------------------------------------+------------+------------+
+| customers   | PRIMARY                         |          0 | id                                  | BTREE      | YES        |
+| customers   | uq_customers_store_email        |          0 | store_id, email                     | BTREE      | YES        |
+| events      | idx_events_product_type_session |          1 | product_id, event_type, session_id  | BTREE      | YES        |
+| events      | idx_events_session_occurred     |          1 | session_id, occurred_at             | BTREE      | YES        |
+| events      | idx_events_store_occurred_type  |          1 | store_id, occurred_at, event_type   | BTREE      | YES        |
+| events      | PRIMARY                         |          0 | id                                  | BTREE      | YES        |
+| order_items | fk_items_order                  |          1 | order_id                            | BTREE      | YES        |
+| order_items | fk_items_product                |          1 | product_id                          | BTREE      | YES        |
+| order_items | PRIMARY                         |          0 | id                                  | BTREE      | YES        |
+| orders      | fk_orders_customer              |          1 | customer_id                         | BTREE      | YES        |
+| orders      | idx_orders_created_status_total |          1 | created_at, status, total           | BTREE      | YES        |
+| orders      | idx_orders_order_number         |          1 | order_number                        | BTREE      | YES        |
+| orders      | idx_orders_store_city_created   |          1 | store_id, shipping_city, created_at | BTREE      | YES        |
+| orders      | idx_orders_store_created        |          1 | store_id, created_at                | BTREE      | YES        |
+| orders      | idx_orders_store_status_created |          1 | store_id, status, created_at        | BTREE      | YES        |
+| orders      | PRIMARY                         |          0 | id                                  | BTREE      | YES        |
+| payments    | fk_payments_order               |          1 | order_id                            | BTREE      | YES        |
+| payments    | PRIMARY                         |          0 | id                                  | BTREE      | YES        |
+| products    | PRIMARY                         |          0 | id                                  | BTREE      | YES        |
+| products    | uq_products_store_sku           |          0 | store_id, sku                       | BTREE      | YES        |
+| stores      | fk_stores_tenant                |          1 | tenant_id                           | BTREE      | YES        |
+| stores      | PRIMARY                         |          0 | id                                  | BTREE      | YES        |
+| stores      | uq_stores_slug                  |          0 | slug                                | BTREE      | YES        |
+| tenants     | PRIMARY                         |          0 | id                                  | BTREE      | YES        |
++-------------+---------------------------------+------------+-------------------------------------+------------+------------+

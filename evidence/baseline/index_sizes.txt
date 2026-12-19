@@ -1,0 +1,28 @@
++-------------+---------------------------------+--------+---------------+
+| table_name  | index_name                      | pages  | index_size_mb |
++-------------+---------------------------------+--------+---------------+
+| events      | PRIMARY                         | 272256 |       4254.00 |
+| events      | idx_events_session_occurred     | 166592 |       2603.00 |
+| events      | idx_events_product_type_session | 164288 |       2567.00 |
+| events      | idx_events_store_occurred_type  |  79167 |       1236.98 |
+| order_items | PRIMARY                         |  56576 |        884.00 |
+| orders      | PRIMARY                         |  44992 |        703.00 |
+| order_items | fk_items_product                |  34430 |        537.97 |
+| payments    | PRIMARY                         |  30592 |        478.00 |
+| order_items | fk_items_order                  |  19136 |        299.00 |
+| payments    | fk_payments_order               |  17536 |        274.00 |
+| orders      | idx_orders_store_city_created   |  15551 |        242.98 |
+| orders      | fk_orders_customer              |  13504 |        211.00 |
+| orders      | idx_orders_order_number         |  11701 |        182.83 |
+| customers   | PRIMARY                         |  10926 |        170.72 |
+| orders      | idx_orders_created_status_total |  10803 |        168.80 |
+| orders      | idx_orders_store_status_created |   9968 |        155.75 |
+| orders      | idx_orders_store_created        |   9519 |        148.73 |
+| customers   | uq_customers_store_email        |   7360 |        115.00 |
+| products    | PRIMARY                         |    417 |          6.52 |
+| products    | uq_products_store_sku           |    161 |          2.52 |
+| stores      | PRIMARY                         |      3 |          0.05 |
+| stores      | fk_stores_tenant                |      1 |          0.02 |
+| stores      | uq_stores_slug                  |      1 |          0.02 |
+| tenants     | PRIMARY                         |      1 |          0.02 |
++-------------+---------------------------------+--------+---------------+
