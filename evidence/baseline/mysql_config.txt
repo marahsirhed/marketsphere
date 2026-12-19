@@ -1,0 +1,13 @@
++--------------------------------+-------------------------+
+| Variable_name                  | Value                   |
++--------------------------------+-------------------------+
+| binlog_format                  | ROW                     |
+| innodb_buffer_pool_size        | 1073741824              |
+| innodb_file_per_table          | ON                      |
+| innodb_flush_log_at_trx_commit | 2                       |
+| log_bin                        | ON                      |
+| max_connections                | 300                     |
+| performance_schema             | ON                      |
+| transaction_isolation          | REPEATABLE-READ         |
+| version                        | 8.0.46-0ubuntu0.24.04.4 |
++--------------------------------+-------------------------+
