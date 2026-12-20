@@ -1,0 +1,60 @@
+﻿MarketSphere - T04 Transactions & Recovery
+Local Verification Results
+Date: 2026-12-20
+
+Lost Update:
+Observed stock: 70
+Expected correct stock: 10
+Anomaly reproduced.
+
+Non-Repeatable Read:
+Before: 70
+After: 60
+Anomaly reproduced.
+
+Last 100 Units:
+Independent sessions: 10
+Accepted: 6
+Rejected: 4
+Remaining stock: 10
+PASS
+
+Pessimistic Locking:
+Error 1205 observed.
+PASS
+
+Optimistic Locking:
+First update: 1
+Stale update: 0
+Final stock: 40
+Version: 2
+PASS
+
+Retry Logic:
+Error 1205: 2 attempts, successful retry.
+Error 1213: 2 attempts, successful retry.
+Stock after rollback: 10
+PASS
+
+Crash Recovery:
+Flush=1: Recovered value 25
+Flush=2: Recovered value 25
+PASS
+
+All tests were performed locally.
+Local automation scripts are retained separately.
+Crash test simulated a process failure, not a power outage.
+
+=== Durability Performance ===
+500 transactions per run.
+
+Flush=1: 2516.839, 2398.601, 2432.921 ms.
+Flush=2: 1348.259, 1379.642, 1354.964 ms.
+
+Average Flush=1: 2449.454 ms.
+Average Flush=2: 1360.955 ms.
+Elapsed time reduction: 44.44%.
+
+Original setting restored: 2.
+Benchmark table removed.
+PASS
