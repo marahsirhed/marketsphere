@@ -1,3 +1,17 @@
+-- MarketSphere T04 - Local shopdb_full, Scale 1.
+-- Run only on the local test server.
+
+CREATE DATABASE IF NOT EXISTS t04_workbench_lab;
+
+CREATE OR REPLACE VIEW t04_workbench_lab.test_product AS
+SELECT id, store_id, stock_qty
+FROM shopdb_full.products
+WHERE store_id = 1
+  AND sku = 'T04-FULL-TEST'
+  AND is_active = 0;
+
+DROP PROCEDURE IF EXISTS t04_workbench_lab.retry_stock_demo;
+
 CREATE TABLE IF NOT EXISTS t04_workbench_lab.retry_locks (
     id INT PRIMARY KEY,
     marker INT NOT NULL
@@ -6,8 +20,6 @@ CREATE TABLE IF NOT EXISTS t04_workbench_lab.retry_locks (
 INSERT IGNORE INTO t04_workbench_lab.retry_locks (id, marker)
 VALUES (1, 0), (2, 0), (3, 0), (4, 0), (5, 0);
 
-GRANT SELECT, UPDATE (marker) ON t04_workbench_lab.retry_locks
-TO 'shopdb_workbench'@'127.0.0.1';
 
 DELIMITER //
 
@@ -46,13 +58,13 @@ BEGIN
 
             UPDATE t04_workbench_lab.test_product
             SET stock_qty = stock_qty - 1
-            WHERE id = 12019 AND store_id = 1 AND stock_qty >= 1;
+            WHERE store_id = 1 AND stock_qty >= 1;
 
             SET updated_rows = ROW_COUNT();
 
             SELECT stock_qty INTO stock_during
             FROM t04_workbench_lab.test_product
-            WHERE id = 12019 AND store_id = 1;
+            WHERE store_id = 1;
 
             -- Leave both the test product and the coordination table unchanged.
             ROLLBACK;
@@ -82,12 +94,10 @@ BEGIN
            stock_qty AS stock_after_test,
            outcome AS result
     FROM t04_workbench_lab.test_product
-    WHERE id = 12019 AND store_id = 1;
+    WHERE store_id = 1;
 END//
 
 DELIMITER ;
 
-GRANT EXECUTE ON PROCEDURE t04_workbench_lab.retry_stock_demo
-TO 'shopdb_workbench'@'127.0.0.1';
 
 SELECT 'retry_stock_demo installed' AS status;

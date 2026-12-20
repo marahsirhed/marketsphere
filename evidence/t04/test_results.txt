@@ -1,60 +1,102 @@
-﻿MarketSphere - T04 Transactions & Recovery
+MarketSphere - T04 Transactions & Recovery
 Local Verification Results
 Date: 2026-12-20
 
-Lost Update:
-Observed stock: 70
-Expected correct stock: 10
-Anomaly reproduced.
+Database: shopdb_full
+Scale: 1
+Seed: 42
+MySQL: 8.0.46
+Ubuntu: 24.04
+InnoDB buffer pool: 1024 MiB
 
-Non-Repeatable Read:
-Before: 70
-After: 60
-Anomaly reproduced.
+Dataset before adding the test product:
+Tenants: 180
+Stores: 200
+Products: 60001
+Customers: 1500001
+Orders: 6000000
+Order items: 14395922
+Payments: 5975940
+Events: 43999992
 
-Last 100 Units:
+Inactive test product:
+ID: 60002
+Store: 1
+SKU: T04-FULL-TEST
+
+Concurrent Transactions:
 Independent sessions: 10
+Initial stock: 100
+Requested quantity: 15 per session
 Accepted: 6
 Rejected: 4
 Remaining stock: 10
 PASS
 
+Lost Update:
+Both sessions read 100.
+Session A writes 40.
+Session B overwrites with 70.
+Observed stock: 70
+Expected correct stock: 10
+Anomaly reproduced.
+
+READ COMMITTED:
+First read: 70
+Second read: 50
+PASS
+
+REPEATABLE READ:
+First read: 10
+Second read: 10
+After commit: 20
+PASS
+
 Pessimistic Locking:
 Error 1205 observed.
+Stock after lock release and retry: 19
 PASS
 
 Optimistic Locking:
+Separate version demonstration table.
 First update: 1
 Stale update: 0
 Final stock: 40
 Version: 2
 PASS
 
-Retry Logic:
-Error 1205: 2 attempts, successful retry.
-Error 1213: 2 attempts, successful retry.
+Automatic Retry:
+Error 1205: 2 attempts, 1 timeout.
+Error 1213: 2 attempts, 1 deadlock.
+Rows updated: 1
+Stock inside successful attempt: 9
 Stock after rollback: 10
 PASS
 
-Crash Recovery:
-Flush=1: Recovered value 25
-Flush=2: Recovered value 25
-PASS
+Durability Performance:
+500 autocommit updates per run.
+sync_binlog=1.
 
-All tests were performed locally.
-Local automation scripts are retained separately.
-Crash test simulated a process failure, not a power outage.
+Flush=1: 5130.814, 4833.390, 4691.686 ms.
+Flush=2: 2357.913, 2564.121, 2496.836 ms.
 
-=== Durability Performance ===
-500 transactions per run.
+Average Flush=1: 4885.297 ms.
+Average Flush=2: 2472.957 ms.
+Elapsed time reduction: 49.38%.
 
-Flush=1: 2516.839, 2398.601, 2432.921 ms.
-Flush=2: 1348.259, 1379.642, 1354.964 ms.
-
-Average Flush=1: 2449.454 ms.
-Average Flush=2: 1360.955 ms.
-Elapsed time reduction: 44.44%.
-
-Original setting restored: 2.
+Original flush setting restored: 2.
 Benchmark table removed.
 PASS
+
+Crash Recovery:
+Separate temporary MySQL instance.
+Committed stock: 25
+Uncommitted stock: 99
+
+Flush=1: Recovered stock 25, PASS.
+Flush=2: Recovered stock 25, PASS.
+
+Process crash only - not a power outage.
+
+All tests were performed locally.
+No experiments were executed on the shared team server.
