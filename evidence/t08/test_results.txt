@@ -1,0 +1,40 @@
+MarketSphere - T08 Replication and High Availability
+Date: 2026-12-24
+Database: shopdb_full (Scale 1)
+
+=== Database Clone ===
+State: Completed
+Errors: 0
+Replica storage: 9.1 GB
+Duration: approximately 14 seconds
+PASS
+
+=== Replication ===
+Primary: port 3306, server ID 1
+Replica: port 3308, server ID 2
+GTID mode: ON
+Replica IO running: Yes
+Replica SQL running: Yes
+Auto-position: 1
+Lag: 0 seconds
+PASS
+
+=== Transaction Propagation ===
+Primary update received by replica.
+GTID wait result: 0
+All transactions replicated: 1
+Executed GTID:
+07d80dea-fcb8-11f1-89b5-00155d8c4bec:1-5
+PASS
+
+=== Primary Outage ===
+Primary: OFFLINE
+Replica: online and read-only.
+Orders readable: 6000000
+Replicated record preserved.
+Primary restarted successfully.
+Replication recovered.
+Lag after recovery: 0 seconds
+PASS
+
+Local read availability test, not automatic write failover.
