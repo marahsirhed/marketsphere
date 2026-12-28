@@ -30,3 +30,12 @@ Do not run migrate:fresh on the course database.
 
 The health endpoint is working.
 Authentication and marketplace endpoints are still under development.
+
+## API documentation
+
+See [API Documentation](docs/API.md) for authentication,
+merchant endpoints, request fields and manual tests.
+
+The authentication and merchant APIs have been tested
+on the Lab database. Full database testing and frontend
+integration are pending.
