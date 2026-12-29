@@ -1,0 +1,724 @@
+{
+  "info": {
+    "name": "MarketSphere - Waad Shopper API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:8000/api"
+    },
+    {
+      "key": "store_slug",
+      "value": "rodriguez-figueroa-and-sanchez-market-1"
+    },
+    {
+      "key": "product_id",
+      "value": ""
+    },
+    {
+      "key": "email",
+      "value": ""
+    },
+    {
+      "key": "password",
+      "value": ""
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "checkout_key",
+      "value": ""
+    },
+    {
+      "key": "order_id",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "01 Health",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/health",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "const r = pm.response.json();",
+              "pm.test(\"Services connected\", () => pm.expect(r.status).to.eql(\"ok\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 List stores",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/stores?per_page=5",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "const r = pm.response.json();",
+              "pm.test(\"Five stores returned\", () => pm.expect(r.data.length).to.eql(5));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 Search product",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/stores/{{store_slug}}/products?q=WAAD-POSTMAN-DEMO",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "const r = pm.response.json();",
+              "pm.test(\"Test product found\", () => pm.expect(r.data.length).to.eql(1));",
+              "pm.collectionVariables.set(\"product_id\", String(r.data[0].id));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 Product details",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/stores/{{store_slug}}/products/{{product_id}}",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "const r = pm.response.json();",
+              "pm.test(\"Correct price\", () => pm.expect(r.price).to.eql(\"12.50\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 Filter products",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/stores/{{store_slug}}/products?category=Test&min_price=10&max_price=15",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "const r = pm.response.json();"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 Pagination",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/stores/{{store_slug}}/products?page=2&per_page=5",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "const r = pm.response.json();",
+              "pm.test(\"Page two\", () => pm.expect(r.page).to.eql(2));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "07 Cross-store product blocked",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/stores/doyle-ltd-shop-2/products/{{product_id}}",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));",
+              "const r = pm.response.json();"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "08 Register shopper",
+      "request": {
+        "method": "POST",
+        "url": "{{base_url}}/auth/register",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"store_slug\": \"{{store_slug}}\",\n  \"first_name\": \"Waad\",\n  \"last_name\": \"PostmanTest\",\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\",\n  \"country_code\": \"PS\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "const r = pm.response.json();"
+            ]
+          }
+        },
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const guid = pm.variables.replaceIn(\"{{$guid}}\");",
+              "pm.collectionVariables.set(\"email\", \"waad-\" + guid + \"@example.com\");",
+              "pm.collectionVariables.set(\"password\", \"Test!\" + guid);",
+              "pm.collectionVariables.set(\"checkout_key\", guid);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "09 Login shopper",
+      "request": {
+        "method": "POST",
+        "url": "{{base_url}}/auth/login",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"store_slug\": \"{{store_slug}}\",\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\",\n  \"role\": \"shopper\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "const r = pm.response.json();",
+              "pm.collectionVariables.set(\"token\", r.token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "10 Unauthorized cart blocked",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/cart/items",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));",
+              "const r = pm.response.json();"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "11 Add to cart",
+      "request": {
+        "method": "POST",
+        "url": "{{base_url}}/cart/items",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"product_id\": \"{{product_id}}\",\n  \"quantity\": 2\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "const r = pm.response.json();",
+              "pm.test(\"Subtotal correct\", () => pm.expect(r.subtotal).to.eql(\"25.00\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "12 Update cart",
+      "request": {
+        "method": "PATCH",
+        "url": "{{base_url}}/cart/items/{{product_id}}",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"quantity\": 3\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "const r = pm.response.json();",
+              "pm.test(\"Quantity updated\", () => pm.expect(r.items[0].quantity).to.eql(3));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "13 Reject insufficient stock",
+      "request": {
+        "method": "PATCH",
+        "url": "{{base_url}}/cart/items/{{product_id}}",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"quantity\": 1000\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 409\", () => pm.response.to.have.status(409));",
+              "const r = pm.response.json();"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "14 View cart",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/cart/items",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "const r = pm.response.json();",
+              "pm.test(\"Cart unchanged by rejection\", () => pm.expect(r.subtotal).to.eql(\"37.50\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "15 Remove from cart",
+      "request": {
+        "method": "DELETE",
+        "url": "{{base_url}}/cart/items/{{product_id}}",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "const r = pm.response.json();",
+              "pm.test(\"Cart empty\", () => pm.expect(r.items.length).to.eql(0));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "16 Add for checkout",
+      "request": {
+        "method": "POST",
+        "url": "{{base_url}}/cart/items",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"product_id\": \"{{product_id}}\",\n  \"quantity\": 2\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "const r = pm.response.json();"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "17 Checkout",
+      "request": {
+        "method": "POST",
+        "url": "{{base_url}}/checkout",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{checkout_key}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "const r = pm.response.json();",
+              "pm.test(\"Correct total\", () => pm.expect(r.order.total).to.eql(\"25.00\"));",
+              "pm.collectionVariables.set(\"order_id\", String(r.order.id));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "18 Duplicate checkout",
+      "request": {
+        "method": "POST",
+        "url": "{{base_url}}/checkout",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{checkout_key}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "const r = pm.response.json();",
+              "pm.test(\"Existing order returned\", () => pm.expect(r.replayed).to.eql(true));",
+              "pm.test(\"Same order\", () => pm.expect(String(r.order.id)).to.eql(pm.collectionVariables.get(\"order_id\")));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "19 Order history",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/orders",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "const r = pm.response.json();",
+              "pm.test(\"Order in history\", () => pm.expect(r.data.some(o => String(o.id) === pm.collectionVariables.get(\"order_id\"))).to.eql(true));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "20 Order details",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/orders/{{order_id}}",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "const r = pm.response.json();",
+              "pm.test(\"Pending order\", () => pm.expect(r.order.status).to.eql(\"pending\"));",
+              "pm.test(\"Correct quantity\", () => pm.expect(r.items[0].quantity).to.eql(2));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
