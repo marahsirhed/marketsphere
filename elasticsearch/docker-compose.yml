@@ -1,0 +1,66 @@
+
+services:
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.17.0
+    container_name: marketsphere-elasticsearch
+    restart: unless-stopped
+
+    environment:
+      - node.name=marketsphere-es
+      - cluster.name=marketsphere-cluster
+      - discovery.type=single-node
+      - bootstrap.memory_lock=true
+      - ES_JAVA_OPTS=-Xms512m -Xmx512m
+      - xpack.security.enabled=true
+      - xpack.security.http.ssl.enabled=false
+      - ELASTIC_PASSWORD=${ELASTIC_PASSWORD}
+
+    mem_limit: 1536m
+
+    ulimits:
+      memlock:
+        soft: -1
+        hard: -1
+
+    ports:
+      - "127.0.0.1:9200:9200"
+
+    volumes:
+      - elasticsearch_data:/usr/share/elasticsearch/data
+
+    networks:
+      - elastic-network
+
+  kibana:
+    image: docker.elastic.co/kibana/kibana:8.17.0
+    container_name: marketsphere-kibana
+    restart: unless-stopped
+
+    depends_on:
+      - elasticsearch
+
+    environment:
+      - SERVER_NAME=marketsphere-kibana
+      - ELASTICSEARCH_HOSTS=http://elasticsearch:9200
+      - ELASTICSEARCH_USERNAME=kibana_system
+      - ELASTICSEARCH_PASSWORD=${KIBANA_PASSWORD}
+      - NODE_OPTIONS=--max-old-space-size=768
+
+    mem_limit: 1024m
+
+    ports:
+      - "127.0.0.1:5601:5601"
+
+    volumes:
+      - kibana_data:/usr/share/kibana/data
+
+    networks:
+      - elastic-network
+
+volumes:
+  elasticsearch_data:
+  kibana_data:
+
+networks:
+  elastic-network:
+    driver: bridge

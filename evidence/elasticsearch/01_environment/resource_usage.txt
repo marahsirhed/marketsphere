@@ -1,0 +1,3 @@
+﻿CONTAINER ID   NAME                         CPU %     MEM USAGE / LIMIT   MEM %     NET I/O           BLOCK I/O         PIDS
+b0bc3d50f287   marketsphere-elasticsearch   6.89%     1.191GiB / 1.5GiB   79.40%    21.1MB / 11.7MB   65.5kB / 27.1MB   153
+2b5d69d2f37d   marketsphere-kibana          4.23%     576MiB / 1GiB       56.25%    13.2MB / 27.9MB   0B / 4.1kB        12
