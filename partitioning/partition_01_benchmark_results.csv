@@ -1,0 +1,8 @@
+benchmark,workload,original_ms,range_ms,latency_reduction_pct,speedup_factor,range_partitions_accessed,range_partitions_pruned,pruning_pct,original_index_entries_or_rows,range_index_entries_or_rows,notes
+B01,Store activity — 31 days,374,308,17.65,1.2143,2,25,92.59,285381,285381,Exact aggregated counts verified; repeated runs regressed
+B02,Store activity — one day,26.4,22.6,14.39,1.1681,1,26,96.3,,,First recorded timing from repeated series; repeated median regressed
+B03,Store activity — six months,2865,4208,-46.88,0.6808,6,21,77.78,~1.61M,~1.61M,Matching input counts approximate
+B04,Daily analytics — all stores,34640,2463,92.89,14.0641,1,26,96.3,~44M,~2.35M,71052 matching entries in both
+B05,Session timeline — no date,0.324,1.46,-350.62,0.2219,27,0,0.0,5,5,All partitions eligible; list truncated in screenshot
+B06,Distinct sessions viewing product — no date,163,219,-34.36,0.7443,27,0,0.0,84937,84937,All partitions eligible; distinct result not independently captured
+B07,Date-filtered session — four events,1.16,0.143,87.67,8.1119,2,25,92.59,4,4,Exclusive upper bound excluded fifth event; lower bound reconstructed in SQL
