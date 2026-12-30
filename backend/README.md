@@ -1,3 +1,9 @@
+> **Integration update:** The live frontend and backend have now been
+> integrated and tested on Lab and Full. See the
+> [main project README](../README.md) for current setup, supported
+> features and verified results. Older checkpoint notes below are
+> retained as historical development documentation.
+
 # MarketSphere Backend
 
 ## Stack
