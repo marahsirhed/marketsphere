@@ -1,0 +1,23 @@
++-------------+--------------------------+------------+--------------+-------------+-------------+
+| TABLE_NAME  | INDEX_NAME               | NON_UNIQUE | SEQ_IN_INDEX | COLUMN_NAME | CARDINALITY |
++-------------+--------------------------+------------+--------------+-------------+-------------+
+| customers   | PRIMARY                  |          0 |            1 | id          |     1490540 |
+| customers   | uq_customers_store_email |          0 |            1 | store_id    |        5204 |
+| customers   | uq_customers_store_email |          0 |            2 | email       |     1474075 |
+| events      | PRIMARY                  |          0 |            1 | id          |    43786112 |
+| order_items | fk_items_order           |          1 |            1 | order_id    |     5834124 |
+| order_items | fk_items_product         |          1 |            1 | product_id  |       64560 |
+| order_items | PRIMARY                  |          0 |            1 | id          |    14341856 |
+| orders      | fk_orders_customer       |          1 |            1 | customer_id |     1625040 |
+| orders      | fk_orders_store          |          1 |            1 | store_id    |         200 |
+| orders      | PRIMARY                  |          0 |            1 | id          |     5803978 |
+| payments    | fk_payments_order        |          1 |            1 | order_id    |     5721633 |
+| payments    | PRIMARY                  |          0 |            1 | id          |     5796909 |
+| products    | PRIMARY                  |          0 |            1 | id          |       59768 |
+| products    | uq_products_store_sku    |          0 |            1 | store_id    |         188 |
+| products    | uq_products_store_sku    |          0 |            2 | sku         |       59129 |
+| stores      | fk_stores_tenant         |          1 |            1 | tenant_id   |         180 |
+| stores      | PRIMARY                  |          0 |            1 | id          |         200 |
+| stores      | uq_stores_slug           |          0 |            1 | slug        |         200 |
+| tenants     | PRIMARY                  |          0 |            1 | id          |         180 |
++-------------+--------------------------+------------+--------------+-------------+-------------+
