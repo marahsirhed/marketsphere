@@ -179,6 +179,7 @@ management features are not represented as implemented.
 - [T08 Replication and HA](T08_README.md) — optional
 - [T09 Operations and Alerts](T09_README.md)
 - [Database schema](database/schema/schema.sql)
+- [Entity Relationship Diagram](database/schema/ERD.md)
 
 Team scripts and historical evidence are integrated in this branch.
 Their original measurements were taken in the respective team
