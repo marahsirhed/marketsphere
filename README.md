@@ -168,8 +168,22 @@ Checkout creates a pending order and does not process real
 electronic payments. Unsupported live admin and merchant-order
 management features are not represented as implemented.
 
-Course-objective scripts and final team evidence are maintained
-in the corresponding team branches until final integration.
+## Course objectives
+
+- [T01 Query Performance](T01_README.md)
+- [T02 Indexing](indexing/README.md)
+- [T04 Transactions](T04_Transactions_Recovery.sql)
+- [T05 Concurrency](T05_README.md)
+- [T06 Partitioning](partitioning/partition_01_DEPLOYMENT.md)
+- [T07 Backup and Recovery](T07_README.md)
+- [T08 Replication and HA](T08_README.md) — optional
+- [T09 Operations and Alerts](T09_README.md)
+- [Database schema](database/schema/schema.sql)
+
+Team scripts and historical evidence are integrated in this branch.
+Their original measurements were taken in the respective team
+environments. Review and verify deployment prerequisites before
+running any database-changing script.
 
 Never commit .env files, credentials, Redis tokens, database
 dumps, vendor or node_modules.

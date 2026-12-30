@@ -1,0 +1,260 @@
+*************************** 1. row ***************************
+mysql_version: 8.0.46-0ubuntu0.24.04.6
+database_name: shopdb_full
+*************************** 1. row ***************************
+         order_id: 2
+     order_number: S001-00000001
+             city: East Danielmouth
+       session_id: 0d95edfdd5c4361d0fecd2383ee2587e
+last_name_pattern: Gil%
+*************************** 1. row ***************************
+  store_id: 1
+product_id: 1
+    status: delivered
+      days: 30
+*************************** 1. row ***************************
+query_name: Q01 order_by_number
+*************************** 1. row ***************************
+           id: 1
+  select_type: SIMPLE
+        table: orders
+   partitions: NULL
+         type: ALL
+possible_keys: NULL
+          key: NULL
+      key_len: NULL
+          ref: NULL
+         rows: 5806220
+     filtered: 10.00
+        Extra: Using where
+*************************** 1. row ***************************
+EXPLAIN: -> Filter: (orders.order_number = <cache>((@order_number)))  (cost=592758 rows=580622) (actual time=0.846..3972 rows=1 loops=1)
+    -> Table scan on orders  (cost=592758 rows=5.81e+6) (actual time=0.807..3459 rows=6e+6 loops=1)
+
+*************************** 1. row ***************************
+query_name: Q02 events_for_session
+*************************** 1. row ***************************
+           id: 1
+  select_type: SIMPLE
+        table: events
+   partitions: NULL
+         type: ALL
+possible_keys: NULL
+          key: NULL
+      key_len: NULL
+          ref: NULL
+         rows: 43745331
+     filtered: 10.00
+        Extra: Using where; Using filesort
+*************************** 1. row ***************************
+EXPLAIN: -> Sort: `events`.occurred_at  (cost=4.64e+6 rows=43.7e+6) (actual time=49081..49081 rows=5 loops=1)
+    -> Filter: (`events`.session_id = <cache>((@session_id)))  (cost=4.64e+6 rows=43.7e+6) (actual time=2.29..49080 rows=5 loops=1)
+        -> Table scan on events  (cost=4.64e+6 rows=43.7e+6) (actual time=2.27..43338 rows=44e+6 loops=1)
+
+*************************** 1. row ***************************
+query_name: Q03 recent_orders_store
+*************************** 1. row ***************************
+           id: 1
+  select_type: SIMPLE
+        table: orders
+   partitions: NULL
+         type: ref
+possible_keys: fk_orders_store
+          key: fk_orders_store
+      key_len: 4
+          ref: const
+         rows: 1430184
+     filtered: 100.00
+        Extra: Using filesort
+*************************** 1. row ***************************
+EXPLAIN: -> Limit: 20 row(s)  (cost=196044 rows=20) (actual time=8059..8059 rows=20 loops=1)
+    -> Sort: orders.created_at DESC, limit input to 20 row(s) per chunk  (cost=196044 rows=1.43e+6) (actual time=8059..8059 rows=20 loops=1)
+        -> Index lookup on orders using fk_orders_store (store_id=1)  (cost=196044 rows=1.43e+6) (actual time=71.7..7895 rows=719310 loops=1)
+
+*************************** 1. row ***************************
+query_name: Q04 store_orders_by_status
+*************************** 1. row ***************************
+           id: 1
+  select_type: SIMPLE
+        table: orders
+   partitions: NULL
+         type: ref
+possible_keys: fk_orders_store
+          key: fk_orders_store
+      key_len: 4
+          ref: const
+         rows: 1430184
+     filtered: 4.76
+        Extra: Using where; Using filesort
+*************************** 1. row ***************************
+EXPLAIN: -> Limit: 50 row(s)  (cost=40563 rows=50) (actual time=2699..2699 rows=50 loops=1)
+    -> Sort: orders.created_at DESC, limit input to 50 row(s) per chunk  (cost=40563 rows=1.43e+6) (actual time=2699..2699 rows=50 loops=1)
+        -> Filter: ((orders.`status` = 'delivered') and (orders.created_at >= <cache>(('2026-09-13 00:00:00' - interval 30 day))))  (cost=40563 rows=1.43e+6) (actual time=2578..2695 rows=12863 loops=1)
+            -> Index lookup on orders using fk_orders_store (store_id=1)  (cost=40563 rows=1.43e+6) (actual time=1.61..2583 rows=719310 loops=1)
+
+*************************** 1. row ***************************
+query_name: Q05 product_view_funnel
+*************************** 1. row ***************************
+           id: 1
+  select_type: SIMPLE
+        table: events
+   partitions: NULL
+         type: ALL
+possible_keys: NULL
+          key: NULL
+      key_len: NULL
+          ref: NULL
+         rows: 43745331
+     filtered: 1.43
+        Extra: Using where
+*************************** 1. row ***************************
+EXPLAIN: -> Aggregate: count(distinct `events`.session_id)  (cost=4.7e+6 rows=1) (actual time=50719..50719 rows=1 loops=1)
+    -> Filter: ((`events`.event_type = 'product_view') and (`events`.product_id = 1))  (cost=4.64e+6 rows=624933) (actual time=0.496..50125 rows=84937 loops=1)
+        -> Table scan on events  (cost=4.64e+6 rows=43.7e+6) (actual time=0.484..42350 rows=44e+6 loops=1)
+
+*************************** 1. row ***************************
+query_name: Q06 store_dashboard_kpis
+*************************** 1. row ***************************
+           id: 1
+  select_type: SIMPLE
+        table: orders
+   partitions: NULL
+         type: ref
+possible_keys: fk_orders_store
+          key: fk_orders_store
+      key_len: 4
+          ref: const
+         rows: 1430184
+     filtered: 33.33
+        Extra: Using where
+*************************** 1. row ***************************
+EXPLAIN: -> Aggregate: count(0), sum(orders.total), avg(orders.total)  (cost=150697 rows=1) (actual time=5238..5238 rows=1 loops=1)
+    -> Filter: (orders.created_at >= <cache>(('2026-09-13 00:00:00' - interval 30 day)))  (cost=103029 rows=476680) (actual time=5109..5232 rows=37664 loops=1)
+        -> Index lookup on orders using fk_orders_store (store_id=1)  (cost=103029 rows=1.43e+6) (actual time=11..5192 rows=719310 loops=1)
+
+*************************** 1. row ***************************
+query_name: Q07 order_search_by_city
+*************************** 1. row ***************************
+           id: 1
+  select_type: SIMPLE
+        table: orders
+   partitions: NULL
+         type: ref
+possible_keys: fk_orders_store
+          key: fk_orders_store
+      key_len: 4
+          ref: const
+         rows: 1430184
+     filtered: 10.00
+        Extra: Using where; Using filesort
+*************************** 1. row ***************************
+EXPLAIN: -> Limit: 50 row(s)  (cost=48055 rows=50) (actual time=2571..2571 rows=50 loops=1)
+    -> Sort: orders.created_at DESC, limit input to 50 row(s) per chunk  (cost=48055 rows=1.43e+6) (actual time=2571..2571 rows=50 loops=1)
+        -> Filter: (orders.shipping_city = <cache>((@city)))  (cost=48055 rows=1.43e+6) (actual time=1.33..2567 rows=1224 loops=1)
+            -> Index lookup on orders using fk_orders_store (store_id=1)  (cost=48055 rows=1.43e+6) (actual time=1.27..2518 rows=719310 loops=1)
+
+*************************** 1. row ***************************
+query_name: Q08 top_products_store
+*************************** 1. row ***************************
+           id: 1
+  select_type: SIMPLE
+        table: o
+   partitions: NULL
+         type: ref
+possible_keys: PRIMARY,fk_orders_store
+          key: fk_orders_store
+      key_len: 4
+          ref: const
+         rows: 1430184
+     filtered: 33.33
+        Extra: Using where; Using temporary; Using filesort
+*************************** 2. row ***************************
+           id: 1
+  select_type: SIMPLE
+        table: oi
+   partitions: NULL
+         type: ref
+possible_keys: fk_items_order,fk_items_product
+          key: fk_items_order
+      key_len: 8
+          ref: shopdb_full.o.id
+         rows: 2
+     filtered: 100.00
+        Extra: NULL
+*************************** 3. row ***************************
+           id: 1
+  select_type: SIMPLE
+        table: p
+   partitions: NULL
+         type: eq_ref
+possible_keys: PRIMARY
+          key: PRIMARY
+      key_len: 8
+          ref: shopdb_full.oi.product_id
+         rows: 1
+     filtered: 100.00
+        Extra: NULL
+*************************** 1. row ***************************
+EXPLAIN: -> Limit: 10 row(s)  (actual time=4991..4991 rows=10 loops=1)
+    -> Sort: qty DESC, limit input to 10 row(s) per chunk  (actual time=4991..4991 rows=10 loops=1)
+        -> Table scan on <temporary>  (actual time=4988..4989 rows=2543 loops=1)
+            -> Aggregate using temporary table  (actual time=4988..4988 rows=2543 loops=1)
+                -> Nested loop inner join  (cost=2.65e+6 rows=1.17e+6) (actual time=2505..4625 rows=90654 loops=1)
+                    -> Nested loop inner join  (cost=1.37e+6 rows=1.17e+6) (actual time=2503..4342 rows=90654 loops=1)
+                        -> Filter: (o.created_at >= <cache>(('2026-09-13 00:00:00' - interval 30 day)))  (cost=81421 rows=476680) (actual time=2498..2804 rows=37664 loops=1)
+                            -> Index lookup on o using fk_orders_store (store_id=1)  (cost=81421 rows=1.43e+6) (actual time=2.08..2752 rows=719310 loops=1)
+                        -> Index lookup on oi using fk_items_order (order_id=o.id)  (cost=2.45 rows=2.45) (actual time=0.0377..0.0402 rows=2.41 loops=37664)
+                    -> Single-row index lookup on p using PRIMARY (id=oi.product_id)  (cost=1 rows=1) (actual time=0.00283..0.00286 rows=1 loops=90654)
+
+*************************** 1. row ***************************
+query_name: Q09 customer_search_lastname
+*************************** 1. row ***************************
+           id: 1
+  select_type: SIMPLE
+        table: customers
+   partitions: NULL
+         type: ref
+possible_keys: uq_customers_store_email
+          key: uq_customers_store_email
+      key_len: 4
+          ref: const
+         rows: 455634
+     filtered: 11.11
+        Extra: Using where
+*************************** 1. row ***************************
+EXPLAIN: -> Limit: 20 row(s)  (cost=37840 rows=20) (actual time=120..581 rows=20 loops=1)
+    -> Filter: (customers.last_name like <cache>((@last_name_pattern)))  (cost=37840 rows=50621) (actual time=120..581 rows=20 loops=1)
+        -> Index lookup on customers using uq_customers_store_email (store_id=1)  (cost=37840 rows=455634) (actual time=65.5..580 rows=4361 loops=1)
+
+*************************** 1. row ***************************
+query_name: Q10 order_items_for_order
+*************************** 1. row ***************************
+           id: 1
+  select_type: SIMPLE
+        table: oi
+   partitions: NULL
+         type: ref
+possible_keys: fk_items_order,fk_items_product
+          key: fk_items_order
+      key_len: 8
+          ref: const
+         rows: 3
+     filtered: 100.00
+        Extra: NULL
+*************************** 2. row ***************************
+           id: 1
+  select_type: SIMPLE
+        table: p
+   partitions: NULL
+         type: eq_ref
+possible_keys: PRIMARY
+          key: PRIMARY
+      key_len: 8
+          ref: shopdb_full.oi.product_id
+         rows: 1
+     filtered: 100.00
+        Extra: NULL
+*************************** 1. row ***************************
+EXPLAIN: -> Nested loop inner join  (cost=6.38 rows=3) (actual time=1.07..1.11 rows=3 loops=1)
+    -> Index lookup on oi using fk_items_order (order_id=(@order_id))  (cost=3.18 rows=3) (actual time=1.04..1.05 rows=3 loops=1)
+    -> Single-row index lookup on p using PRIMARY (id=oi.product_id)  (cost=0.999 rows=1) (actual time=0.0194..0.0195 rows=1 loops=3)
