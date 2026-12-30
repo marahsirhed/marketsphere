@@ -1,0 +1,8 @@
+﻿mysql_tenants=180
+elasticsearch_tenants=180
+tenant_count_mismatches=0
+tenant_product_sum=60001
+mysql_stores=200
+elasticsearch_stores=200
+store_count_mismatches=0
+store_product_sum=60001

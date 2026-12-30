@@ -1,0 +1,4 @@
+﻿root_cause=the existing comparison sorted associative keys, but PHP strict comparison still distinguished the JSON integer 100 from Elasticsearch canonical float 100.0 for price.scaling_factor.
+fix=sort associative keys recursively, retain list ordering and all scalar types, and normalize only numeric scaled_float.scaling_factor values to float before strict comparison.
+strictness=changed SKU mapping and changed scale factor both continue to be rejected.
+tests=reordered equivalent mapping passes; incompatible SKU type and incompatible scaling factor fail.

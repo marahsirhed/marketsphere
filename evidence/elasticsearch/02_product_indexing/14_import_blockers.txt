@@ -1,0 +1,5 @@
+﻿remaining_blockers=none
+indexing=completed twice; 60001 successful documents per run; zero failed documents
+source and Elasticsearch counts=60001; grouped tenant/store counts match
+existing index reused without deleting or recreating it
+focused tests pass; PDO SQLite DLL is loaded via a process-local PHP option only for test execution

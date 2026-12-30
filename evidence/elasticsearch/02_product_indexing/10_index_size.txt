@@ -1,0 +1,3 @@
+﻿index=marketsphere-full-products
+primary_store_size_bytes=12418262
+total_store_size_bytes=12418262

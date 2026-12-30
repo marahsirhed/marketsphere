@@ -1,0 +1,31 @@
+Run in PowerShell. Do not place credentials in commands.
+
+Import from the repository root:
+
+    $env:Path = 'C:\php83;' + $env:Path
+    Set-Location C:\Users\Msys\Desktop\marketsphere\backend
+    php artisan config:clear
+    php artisan marketsphere:search-index --batch-size=500
+
+Check the live MySQL product count from the backend:
+
+    php artisan tinker --execute "echo DB::table('products')->count();"
+
+Refresh and count Elasticsearch documents from the repository root. The prompt
+keeps the Elasticsearch password out of command history and process arguments:
+
+    Set-Location C:\Users\Msys\Desktop\marketsphere
+    $esCredential = Get-Credential -UserName elastic
+    Invoke-RestMethod -Method Post `
+      -Uri 'http://localhost:9200/marketsphere-full-products/_refresh' `
+      -Credential $esCredential
+    (Invoke-RestMethod `
+      -Uri 'http://localhost:9200/marketsphere-full-products/_count' `
+      -Credential $esCredential).count
+
+MySQL grouped counts, a sample-row query, nested Elasticsearch aggregations,
+and exact tenant/store term-filter examples are documented under
+"Verify imported data" in elasticsearch/README.md.
+
+Indexing output in 23_user_reported_import_result.txt was supplied by the user.
+The independently captured final rerun is 24_final_idempotency_run.txt.

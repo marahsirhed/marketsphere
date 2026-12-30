@@ -1,0 +1,8 @@
+﻿tenant_id=1
+tenant_filter_hits=2619
+tenant_filter_expected=2619
+tenant_hits_all_match=True
+store_id=1
+tenant_and_store_filter_hits=2543
+tenant_and_store_filter_expected=2543
+tenant_and_store_hits_all_match=True

@@ -65,6 +65,237 @@ docker stats --no-stream marketsphere-elasticsearch marketsphere-kibana
 
 The initial environment verification produced a GREEN cluster status with one node, 31 active shards and zero unassigned shards.
 
+## Product mapping and indexing
+
+The version-controlled mapping is in `product-mapping.json`. The index name is
+`marketsphere-full-products`; it uses one primary shard and zero replicas for
+the current single-node cluster. The mapping explicitly covers the columns in
+the MySQL `products` table: `id`, `tenant_id`, `store_id`, `sku`, `title`,
+`category`, `price`, `stock_qty`, `is_active` and `created_at`.
+
+MySQL's unsigned ID columns use Elasticsearch `unsigned_long`, preserving
+their full numeric ranges. `title` is analyzed text with an exact-value
+subfield, `sku` and `category` are keywords, `price` is a two-decimal
+`scaled_float`, stock is an integer, active status is boolean, and creation
+time is a date. Tenant and store IDs therefore support exact term filters.
+Dynamic fields are disabled (`strict`) so accidental fields cannot enter
+product documents.
+
+When reusing an index, Laravel compares the complete mapping independent of
+JSON object key order and keeps array/list order significant. Elasticsearch
+returns `scaled_float.scaling_factor` as a floating-point number, so that
+numeric setting is compared by value (`100` and `100.0` are equivalent);
+other field definitions and scalar types remain strict.
+
+### Configure Laravel
+
+From the repository root, create the backend's local environment file:
+
+```powershell
+if (-not (Test-Path backend\.env)) {
+  Copy-Item backend\.env.example backend\.env
+}
+```
+
+Edit `backend\.env` locally. Set `DB_DATABASE=shopdb_full` and the valid
+read-only-capable MySQL connection details for your environment. Set
+`ELASTICSEARCH_USERNAME` to `elastic` and `ELASTICSEARCH_PASSWORD` to the
+password configured in the local `elasticsearch\.env`. Never put credentials
+in source code, terminal commands, React settings, or evidence. The index,
+service URL, request timeout and default batch size can be configured with
+`ELASTICSEARCH_PRODUCT_INDEX`, `ELASTICSEARCH_URL`, `ELASTICSEARCH_TIMEOUT`
+and `ELASTICSEARCH_PRODUCT_BATCH_SIZE`.
+
+### Run the initial import
+
+From the repository root:
+
+```powershell
+## Optional, if PHP 8.3 is installed at C:\php83
+$env:Path = 'C:\php83;' + $env:Path
+Set-Location backend
+php artisan config:clear
+php artisan marketsphere:search-index
+```
+
+Run `php artisan`, not `artisan` by itself: PowerShell does not execute the
+current-directory Artisan file as a command, and Laravel requires PHP to run it.
+
+The default batch size is 500 products. Override it when needed:
+
+```powershell
+php artisan marketsphere:search-index --batch-size=250
+```
+
+The command reads the existing MySQL `products` columns in ascending primary
+key order, creates the index if it is absent, and validates the mapping and
+shard/replica settings before using an existing index. It writes documents
+through the Elasticsearch Bulk API with the MySQL primary key as `_id`.
+Individual Bulk API failures are reported and cause a nonzero command exit.
+The command does not write to MySQL, delete an Elasticsearch index, or
+automatically rebuild an index.
+
+Repeated runs safely replace documents with matching IDs. This is a full
+upsert pass, not ongoing synchronization: products removed from MySQL are not
+removed from Elasticsearch, and changes made while a run is in progress may
+require another pass. Resolve mapping mismatches explicitly; the command will
+not delete or recreate an index to resolve them.
+
+### Checkpoint 2 verified results
+
+On 2026-12-30, the live MySQL `shopdb_full.products` count was 60,001 before
+and after indexing. The final captured 500-row run processed all 60,001
+products in 6.32 seconds with zero failed documents; a further refreshed
+Elasticsearch count was also 60,001. The user-reported 5.96-second run is
+preserved separately with its provenance in
+`evidence/elasticsearch/02_product_indexing/23_user_reported_import_result.txt`.
+Other captured runs and their full output are in the same evidence directory.
+
+Verification compared all 180 tenant totals, 200 store totals and 200
+tenant/store pairs (each grouped total sums to 60,001), with no count
+mismatches. It checked 11 fields for three sample products and confirmed exact
+tenant 1 and tenant 1/store 1 filters return 2,619 and 2,543 products,
+respectively. The index was GREEN with one node, one primary shard, zero
+replicas and no unassigned shards. Its measured primary store size after the
+final run was 12,418,262 bytes. One point-in-time Docker sample reported
+Elasticsearch at 1.212 GiB / 1.5 GiB (1.32% CPU) and Kibana at 582.4 MiB /
+1 GiB (91.96% CPU); CPU percentages are instantaneous and resource figures
+vary by host and timing. Index storage can also vary after repeated upserts
+as Elasticsearch merges segments.
+
+The initial mapping-validation false mismatch was caused by PHP strict
+comparison treating the JSON integer `100` and Elasticsearch's returned
+float `100.0` for `price.scaling_factor` as different. The validator already
+compared the correct `mappings` object and sorted associative keys. It now
+recursively sorts associative keys, preserves list order and other scalar
+types, and normalizes only numeric `scaled_float.scaling_factor` values for
+comparison. Changed field definitions and incompatible values still fail
+validation.
+
+### Verify imported data
+
+Run these PowerShell examples from the repository root. `Get-Credential`
+prompts securely; do not paste the password into a command.
+
+```powershell
+$esCredential = Get-Credential -UserName elastic
+Invoke-RestMethod -Method Post `
+  -Uri 'http://localhost:9200/marketsphere-full-products/_refresh' `
+  -Credential $esCredential
+$esCount = (Invoke-RestMethod `
+  -Uri 'http://localhost:9200/marketsphere-full-products/_count' `
+  -Credential $esCredential).count
+$esCount
+```
+
+Compare that count with MySQL:
+
+```powershell
+mysql -h 127.0.0.1 -u marketsphere_dev -p shopdb_full `
+  -e 'SELECT COUNT(*) AS products FROM products;'
+```
+
+The MySQL client prompts for the password. For a stable parity check, pause
+product writes while comparing the counts.
+
+Inspect the actual mapping and a document (replace `PRODUCT_ID` with a MySQL
+product ID):
+
+```powershell
+Invoke-RestMethod `
+  -Uri 'http://localhost:9200/marketsphere-full-products/_mapping' `
+  -Credential $esCredential
+Invoke-RestMethod `
+  -Uri 'http://localhost:9200/marketsphere-full-products/_doc/PRODUCT_ID' `
+  -Credential $esCredential
+```
+
+Read the same row from MySQL and compare its indexed fields with `_source`:
+
+```powershell
+mysql -h 127.0.0.1 -u marketsphere_dev -p shopdb_full `
+  -e 'SELECT id, tenant_id, store_id, sku, title, category, price, stock_qty, is_active, created_at FROM products WHERE id = PRODUCT_ID;'
+```
+
+Test mandatory tenant/store exact-match filters (replace the IDs with a real
+tenant/store pair):
+
+```powershell
+$tenantId = 1
+$storeId = 1
+$filterQuery = @{
+  size = 10
+  query = @{
+    bool = @{
+      filter = @(
+        @{ term = @{ tenant_id = $tenantId } }
+        @{ term = @{ store_id = $storeId } }
+      )
+    }
+  }
+} | ConvertTo-Json -Depth 8
+$filtered = Invoke-RestMethod -Method Post `
+  -Uri 'http://localhost:9200/marketsphere-full-products/_search' `
+  -Credential $esCredential -ContentType 'application/json' -Body $filterQuery
+$filtered.hits.hits | ForEach-Object { $_._source.tenant_id; $_._source.store_id }
+```
+
+Compare grouped counts using MySQL:
+
+```powershell
+mysql -h 127.0.0.1 -u marketsphere_dev -p shopdb_full `
+  -e 'SELECT tenant_id, store_id, COUNT(*) AS products FROM products GROUP BY tenant_id, store_id ORDER BY tenant_id, store_id;'
+```
+
+and a nested Elasticsearch aggregation:
+
+```powershell
+$groupQuery = @{
+  size = 0
+  aggs = @{
+    by_tenant = @{
+      terms = @{ field = 'tenant_id'; size = 1000 }
+      aggs = @{
+        by_store = @{ terms = @{ field = 'store_id'; size = 1000 } }
+      }
+    }
+  }
+} | ConvertTo-Json -Depth 8
+Invoke-RestMethod -Method Post `
+  -Uri 'http://localhost:9200/marketsphere-full-products/_search' `
+  -Credential $esCredential -ContentType 'application/json' -Body $groupQuery
+```
+
+Index size and cluster health are available from
+`GET /marketsphere-full-products/_stats/store` and `GET /_cluster/health`;
+Docker memory/CPU can be sampled with:
+
+```powershell
+docker stats --no-stream marketsphere-elasticsearch marketsphere-kibana
+```
+
+Expected results are one indexed document per MySQL product, matching
+tenant/store values, successful filter isolation, and a GREEN single-node
+cluster. The exact counts and resource measurements depend on the local data
+and Docker host; do not treat the checked-in baseline snapshot as a live
+indexing result.
+
+### Troubleshooting
+
+- **401/403 from Elasticsearch:** confirm the local Laravel username/password,
+  then run `php artisan config:clear`; never print either value while debugging.
+- **Connection refused:** start the Elasticsearch service with
+  `docker compose up -d elasticsearch` from `elasticsearch\`.
+- **Missing Composer dependencies or PHP version error:** run `composer install`
+  from `backend\` with PHP 8.3 or newer, as required by `composer.json`.
+- **Database connection or missing table:** confirm `DB_DATABASE`,
+  `DB_HOST`, `DB_PORT` and the local MySQL account, then run the command again.
+- **Mapping mismatch:** inspect the live mapping and the versioned JSON file.
+  The importer intentionally stops instead of mutating an existing index.
+- **Bulk item failures:** inspect the reported document ID and error type,
+  correct the source/configuration issue, and rerun; successful documents are
+  safe to upsert again.
+
 ## Stop services
 
 ```bash
@@ -89,8 +320,14 @@ Environment verification results are stored in:
 
 `evidence/elasticsearch/01_environment/`
 
+Checkpoint 2 product-indexing evidence is stored in:
+
+`evidence/elasticsearch/02_product_indexing/`
+
 ## Implementation status
 
 Checkpoint 1: Elasticsearch and Kibana environment setup verified.
 
-Product indexing, Laravel integration, synchronization, performance benchmarking and analytics dashboards will be implemented in subsequent checkpoints.
+Checkpoint 2: product mapping, Laravel bulk indexing and verification are
+implemented. Product synchronization, performance benchmarking and analytics
+dashboards remain future checkpoints.

@@ -1,0 +1,7 @@
+﻿final_repeat_run=24_final_idempotency_run.txt
+source_count_before_repeat=60001
+source_count_after_repeat=60001
+refreshed_elasticsearch_count=60001
+count_stable=true
+deterministic_id=products.id
+duplicate_documents=none

@@ -1,0 +1,9 @@
+MarketSphere | Checkpoint 2 | Product indexing
+
+QUERY / COMMAND
+php artisan marketsphere:search-index --batch-size=500
+
+REPORTED RESULT
+Existing product index mapping validated.
+MySQL products to process: 60001; batch size: 500.
+Indexing finished in 5.96s: processed 60001/60001, 60001 indexed, 0 failed.

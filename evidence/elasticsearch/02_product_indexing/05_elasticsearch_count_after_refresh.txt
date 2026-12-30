@@ -1,0 +1,3 @@
+﻿refresh=completed after final indexing run
+elasticsearch_document_count=60001
+count_parity=true

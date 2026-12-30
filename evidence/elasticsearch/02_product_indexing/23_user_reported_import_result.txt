@@ -1,0 +1,10 @@
+Provenance: user-provided terminal output and reported run results.
+Result was not captured by this assistant's process.
+
+Existing product index mapping validated.
+MySQL products: 60001.
+Batch size: 500.
+Processed: 60001/60001.
+Successfully indexed: 60001.
+Failed: 0.
+Indexing finished in 5.96s.

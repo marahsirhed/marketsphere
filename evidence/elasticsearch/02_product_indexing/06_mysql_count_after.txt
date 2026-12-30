@@ -1,0 +1,4 @@
+﻿query=SELECT COUNT(*) FROM products
+products_count_after_final_rerun=60001
+database=shopdb_full
+source=live Laravel DB connection
