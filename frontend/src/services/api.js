@@ -1,11 +1,15 @@
 export const DEMO_MODE =
   import.meta.env.MODE === "demo" && import.meta.env.VITE_DEMO_MODE === "true";
 const BASE = (import.meta.env.VITE_API_BASE || "/api").replace(/\/$/, "");
-const CSRF_PATH = (import.meta.env.VITE_CSRF_PATH || "/csrf").replace(
-  /^([^/])/,
-  "/$1",
-);
-let csrf = null;
+const TOKEN_KEY = "marketsphere-live-token-" + (import.meta.env.VITE_DATABASE_LABEL || "lab");
+export function getToken() {
+  return typeof sessionStorage === "undefined" ? null : sessionStorage.getItem(TOKEN_KEY);
+}
+export function setToken(token) {
+  if (typeof sessionStorage === "undefined") return;
+  if (token) sessionStorage.setItem(TOKEN_KEY, token);
+  else sessionStorage.removeItem(TOKEN_KEY);
+}
 const unauthorizedListeners = new Set();
 
 export class ApiError extends Error {
@@ -23,23 +27,13 @@ export function onUnauthorized(listener) {
   return () => unauthorizedListeners.delete(listener);
 }
 
-function readCookie(name) {
-  if (typeof document === "undefined") return null;
-  const prefix = `${encodeURIComponent(name)}=`;
-  const cookie = document.cookie
-    .split(";")
-    .map((part) => part.trim())
-    .find((part) => part.startsWith(prefix));
-  return cookie ? decodeURIComponent(cookie.slice(prefix.length)) : null;
-}
-
-async function request(path, options = {}, refreshed = false) {
+async function request(path, options = {}) {
   const method = options.method || "GET";
   if (DEMO_MODE) {
     const { demoRequest } = await import("../demo/demo.js");
     return demoRequest(path, method, options.body, options.signal);
   }
-  if (method !== "GET" && !csrf) await request(CSRF_PATH);
+  const token = getToken();
   let response;
   try {
     response = await fetch(`${BASE}${path}`, {
@@ -50,10 +44,9 @@ async function request(path, options = {}, refreshed = false) {
         ...(method !== "GET"
           ? {
               "Content-Type": "application/json",
-              "X-CSRF-TOKEN": csrf || readCookie("XSRF-TOKEN") || "",
-              "X-XSRF-TOKEN": csrf || readCookie("XSRF-TOKEN") || "",
             }
           : {}),
+        ...(token ? { Authorization: "Bearer " + token } : {}),
         ...options.headers,
       },
       ...(options.body === undefined
@@ -101,14 +94,12 @@ async function request(path, options = {}, refreshed = false) {
       "invalid_response",
     );
   }
-  if (data?.csrf_token) csrf = data.csrf_token;
   if (!response.ok) {
-    if (response.status === 419 && !refreshed) {
-      csrf = null;
-      await request(CSRF_PATH);
-      return request(path, options, true);
-    }
-    if (response.status === 401) {
+    // Invalid login credentials are not an expired session. Ignore late 401s
+    // from requests made with a token that has already been replaced.
+    if (response.status === 401 && token && token === getToken()
+        && path !== "/auth/login" && path !== "/auth/register") {
+      setToken(null);
       unauthorizedListeners.forEach((listener) => listener());
     }
     throw new ApiError(

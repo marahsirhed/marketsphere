@@ -1,13 +1,18 @@
-import { api } from "./api.js";
+import { api, DEMO_MODE } from "./api.js";
 import { ENDPOINTS } from "../config/endpoints.js";
+import { liveCart } from "./liveContract.js";
 
+const base = ENDPOINTS.cart;
+const adapt = async request => {
+  const result = await request;
+  return DEMO_MODE ? result : liveCart(result);
+};
 export const cartService = {
-  get: (options) => api.get(ENDPOINTS.cart, options),
-  listItems: (options) => api.get(`${ENDPOINTS.cart}/items`, options),
+  get: options => adapt(api.get(DEMO_MODE ? base : `${base}/items`, options)),
+  listItems: options => adapt(api.get(`${base}/items`, options)),
   addItem: (productId, quantity = 1) =>
-    api.post(`${ENDPOINTS.cart}/items`, { product_id: productId, quantity }),
-  updateItem: (itemId, quantity) =>
-    api.patch(`${ENDPOINTS.cart}/items/${itemId}`, { quantity }),
-  clear: () => api.del(ENDPOINTS.cart),
-  removeItem: (itemId) => api.del(`${ENDPOINTS.cart}/items/${itemId}`),
+    adapt(api.post(`${base}/items`, { product_id: productId, quantity })),
+  updateItem: (id, quantity) => adapt(api.patch(`${base}/items/${id}`, { quantity })),
+  clear: () => adapt(api.del(base)),
+  removeItem: id => adapt(api.del(`${base}/items/${id}`)),
 };

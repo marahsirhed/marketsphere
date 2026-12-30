@@ -10,7 +10,7 @@ export function OrderDetail({ order, onCancel, busy }) {
       <div className="order-detail-top">
         <div>
           <span className="eyebrow">{order.store?.name}</span>
-          <h3>{money(order.total)}</h3>
+          <h3>{money(order.total, order.currency)}</h3>
         </div>
         <Badge status={order.status} />
       </div>
@@ -20,10 +20,10 @@ export function OrderDetail({ order, onCancel, busy }) {
             <div>
               <strong>{item.product_name}</strong>
               <small>
-                {item.quantity} × {money(item.unit_price)}
+                {item.quantity} × {money(item.unit_price, order.currency)}
               </small>
             </div>
-            <strong>{money(item.line_total)}</strong>
+            <strong>{money(item.line_total, order.currency)}</strong>
           </div>
         ))}
       </div>
@@ -39,7 +39,7 @@ export function OrderDetail({ order, onCancel, busy }) {
             <br />
             {order.shipping_address?.city}
             <br />
-            {order.shipping_address?.phone}
+            {DEMO_MODE ? order.shipping_address?.phone : order.shipping_address?.country}
           </p>
         </div>
         <div>
@@ -47,15 +47,14 @@ export function OrderDetail({ order, onCancel, busy }) {
             <CreditCard size={16} /> Payment
           </h4>
           <p>
-            Pay on delivery
-            <br />
-            {order.payment?.status === "paid"
-              ? "Payment recorded"
-              : "Payment due on delivery"}
+            {DEMO_MODE ? <>
+              Pay on delivery<br />
+              {order.payment?.status === "paid" ? "Payment recorded" : "Payment due on delivery"}
+            </> : "Payment details are not exposed by this API."}
           </p>
         </div>
       </div>
-      {onCancel && order.status === "pending" && (
+      {DEMO_MODE && onCancel && order.status === "pending" && (
         <Button
           className="btn-outline full-width"
           busy={busy === `cancel-${order.id}`}

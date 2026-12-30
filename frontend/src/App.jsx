@@ -45,8 +45,13 @@ function StoreRoute({ stores, selectStore }) {
   const [notFound, setNotFound] = useState(false);
   useEffect(() => {
     const store = stores.find((item) => item.slug === slug);
-    if (store) selectStore(store);
-    else setNotFound(true);
+    if (store) { selectStore(store); return; }
+    if (DEMO_MODE) { setNotFound(true); return; }
+    const controller = new AbortController();
+    storeService.get(slug, { signal: controller.signal })
+      .then(selectStore)
+      .catch(e => { if (e.code !== "cancelled") setNotFound(true); });
+    return () => controller.abort();
   }, [slug, stores, selectStore]);
   if (notFound) {
     return (
@@ -68,7 +73,7 @@ function AppContent() {
   const { pathname: view } = useLocation();
   const navigate = useNavigate();
   const { user, setUser, logout: signOut } = useAuth();
-  const { cart, setCart, reload: reloadCart, addItem, updateItem, clear } =
+  const { cart, setCart, loading: cartLoading, error: cartError, reload: reloadCart, addItem, updateItem, clear } =
     useCart();
   const [storeMeta, setStoreMeta] = useState({
       current_page: 1,
@@ -79,7 +84,7 @@ function AppContent() {
   const [boot, setBoot] = useState(true),
     [bootError, setBootError] = useState(null),
     [stores, setStores] = useState([]);
-  const [selected, setSelected] = useState(null),
+  const [chosenStore, setChosenStore] = useState(null),
     [categories, setCategories] = useState([]),
     [category, setCategory] = useState(""),
     [search, setSearch] = useState(""),
@@ -91,14 +96,20 @@ function AppContent() {
     [catalogLoading, setCatalogLoading] = useState(true),
     [catalogError, setCatalogError] = useState(null),
     [refresh, setRefresh] = useState(0);
+  const selected = chosenStore || (!DEMO_MODE ? stores[0] || null : null);
+  const setSelected = setChosenStore;
   const [modal, setModal] = useState(null),
     [toast, setToast] = useState(null),
     [busy, setBusy] = useState(""),
     [mobileMenu, setMobileMenu] = useState(false);
   const toastTimer = useRef(null),
-    checkoutRef = useRef(null),
     searchRef = useRef(null);
+  const checkoutKeyName = user ? `marketsphere-checkout-${DEMO_MODE ? "demo" : import.meta.env.VITE_DATABASE_LABEL || "lab"}-${user.tenant_id ?? ""}-${user.store_id ?? ""}-${user.id}` : null;
+  const pendingCheckout = !DEMO_MODE && checkoutKeyName && Boolean(sessionStorage.getItem(checkoutKeyName));
   const closeModal = useCallback(() => setModal(null), []);
+  useEffect(() => {
+    if (!user) setModal(current => ["cart", "checkout", "edit-product", "order"].includes(current?.type) ? null : current);
+  }, [user]);
   const notify = (message, type = "success") => {
     setToast({ message, type });
     clearTimeout(toastTimer.current);
@@ -112,6 +123,7 @@ function AppContent() {
       .then((result) => {
         setStores(result.data);
         setStoreMeta(result);
+        if (!DEMO_MODE) setSelected(result.data[0] || null);
       })
       .catch(setBootError)
       .finally(() => setBoot(false));
@@ -157,6 +169,7 @@ function AppContent() {
           page,
           sort,
           store_id: selected?.id,
+          ...(!DEMO_MODE ? { store_slug: (selected || stores[0])?.slug } : {}),
           category_id: category || undefined,
           q: debounced || undefined,
         },
@@ -178,7 +191,7 @@ function AppContent() {
       ignore = true;
       controller.abort();
     };
-  }, [selected, category, debounced, sort, page, refresh]);
+  }, [selected, stores, category, debounced, sort, page, refresh]);
   const go = (path) => {
     if (view === path) {
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -231,6 +244,15 @@ function AppContent() {
       );
       return;
     }
+    if (!DEMO_MODE && String(product.store?.id) !== String(user.store_id)) {
+      notify("Sign in with a shopper account for this store to add its products.", "error");
+      return;
+    }
+    if (pendingCheckout) {
+      notify("Resolve your previous checkout from the bag before adding items.", "error");
+      return;
+    }
+    if (cartLoading || busy) return;
     setBusy(`add-${product.id}`);
     try {
       await addItem(product.id, quantity);
@@ -243,6 +265,7 @@ function AppContent() {
     }
   };
   const updateCart = async (id, quantity) => {
+    if (pendingCheckout || busy) return;
     setBusy(`cart-${id}`);
     try {
       await updateItem(id, quantity);
@@ -253,6 +276,7 @@ function AppContent() {
     }
   };
   const clearCart = async () => {
+    if (pendingCheckout || busy) return;
     setBusy("clear");
     try {
       await clear();
@@ -264,33 +288,44 @@ function AppContent() {
     }
   };
   const startCheckout = () => {
-    checkoutRef.current ||=
-      sessionStorage.getItem(`marketsphere-checkout-${user.id}`) ||
-      crypto.randomUUID();
-    sessionStorage.setItem(
-      `marketsphere-checkout-${user.id}`,
-      checkoutRef.current,
-    );
     setModal({ type: "checkout" });
   };
   const checkout = async (address) => {
     let result;
+    const keyName = checkoutKeyName;
+    // Persist before submitting; a lost response must reuse the same key.
+    const requestKey = sessionStorage.getItem(keyName) || crypto.randomUUID();
+    sessionStorage.setItem(keyName, requestKey);
     try {
       result = await orderService.checkout({
-        request_key: checkoutRef.current,
+        request_key: requestKey,
         shipping_address: address,
         quote: cart.quote,
       });
     } catch (error) {
-      if (error.code === "price_changed") await reloadCart();
+      if (error.code === "price_changed" || error.status === 409) {
+        await reloadCart().catch(() => {});
+      }
+      // Explicit validation/stock rejection from the server means no order was
+      // committed by this request. An uncertain network/busy response keeps its key.
+      if (!DEMO_MODE && error.code !== "invalid_response" &&
+          (error.status === 422 || (error.status === 409 &&
+            ["Product unavailable or insufficient stock", "Insufficient stock"].includes(error.message)))) {
+        sessionStorage.removeItem(keyName);
+      }
+      setRefresh(x => x + 1);
       throw error;
     }
-    sessionStorage.removeItem(`marketsphere-checkout-${user.id}`);
-    checkoutRef.current = null;
-    setCart(EMPTY_CART);
-    reloadCart().catch(() => setCart(EMPTY_CART));
+    sessionStorage.removeItem(keyName);
+    let remaining = null;
+    try {
+      remaining = await reloadCart();
+    } catch {
+      notify("Order saved. Cart refresh failed; reopen the bag before placing another order.", "error");
+    }
     setRefresh((x) => x + 1);
-    setModal({ type: "success", order: result.order });
+    setModal({ type: "success", order: result.order,
+      cartWarning: !DEMO_MODE && (result.cart_cleared === false || !remaining || remaining.items.length > 0) });
     return result;
   };
   const openCart = () => {
@@ -503,7 +538,7 @@ function AppContent() {
                 </ProtectedRoute>
               }
             />
-            <Route
+            {DEMO_MODE && <Route
               path="/admin"
               element={
                 <ProtectedRoute
@@ -524,7 +559,7 @@ function AppContent() {
                   />
                 </ProtectedRoute>
               }
-            />
+            />}
             <Route
               path="*"
               element={
@@ -580,7 +615,7 @@ function AppContent() {
           subtitle={modal.message || "A few good finds are waiting for you."}
           onClose={closeModal}
         >
-          <AuthForm onSuccess={handleAuth} />
+          <AuthForm onSuccess={handleAuth} stores={stores} selected={selected || stores[0]} />
         </Modal>
       )}
       {modal?.type === "product" && (
@@ -608,14 +643,17 @@ function AppContent() {
           drawer
           onClose={closeModal}
         >
-          <CartContent
+          {cartLoading ? <Loading label="Loading your bag…" /> : cartError
+            ? <ErrorBox error={cartError} onRetry={() => reloadCart().catch(e => notify(e.message, "error"))} />
+            : <CartContent
             cart={cart}
             busy={busy}
             update={updateCart}
             clear={clearCart}
             checkout={startCheckout}
+            pendingCheckout={pendingCheckout}
             shop={closeModal}
-          />
+          />}
         </Modal>
       )}
       {modal?.type === "checkout" && (
@@ -625,11 +663,11 @@ function AppContent() {
           wide
           onClose={closeModal}
         >
-          <CheckoutForm user={user} cart={cart} submit={checkout} />
+          <CheckoutForm user={user} cart={cart} submit={checkout} pendingCheckout={pendingCheckout} />
         </Modal>
       )}
       {modal?.type === "success" && (
-        <Modal title="Your next good thing is on its way" onClose={closeModal}>
+        <Modal title={DEMO_MODE ? "Your next good thing is on its way" : "Order created"} onClose={closeModal}>
           <div className="success-content">
             <div className="success-circle">
               <Check size={38} />
@@ -642,9 +680,11 @@ function AppContent() {
               {modal.order.store?.name || cart.store?.name || "the store"}.
             </p>
             <div className="summary-line">
-              <span>Pay on delivery</span>
-              <strong>{money(modal.order.total)}</strong>
+              <span>{DEMO_MODE ? "Pay on delivery" : "Order total"}</span>
+              <strong>{money(modal.order.total, modal.order.currency)}</strong>
             </div>
+            {!DEMO_MODE && <p className="demo-note">Order status: {modal.order.status}. No online payment or delivery processed.</p>}
+            {modal.cartWarning && <p role="alert">Order saved. Some cart items may remain. Check your bag before submitting another order.</p>}
             {DEMO_MODE && (
               <p className="demo-note">
                 Demo order only. No goods will be shipped and no payment is
@@ -685,6 +725,7 @@ function AppContent() {
           <ProductForm
             product={modal.product}
             categories={modal.categories}
+            currency={modal.currency}
             onSuccess={() => {
               closeModal();
               setRefresh((x) => x + 1);

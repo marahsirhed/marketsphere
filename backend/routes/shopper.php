@@ -6,6 +6,9 @@ use App\Http\Controllers\ShopperCatalogController;
 Route::get('/stores',
     [ShopperCatalogController::class, 'stores']);
 
+Route::get('/stores/{slug}',
+    [ShopperCatalogController::class, 'store']);
+
 Route::get('/stores/{slug}/products',
     [ShopperCatalogController::class, 'products']);
 
@@ -20,6 +23,7 @@ Route::middleware(
     $controller = \App\Http\Controllers\ShopperCartController::class;
 
     Route::get('/items', [$controller, 'index']);
+    Route::delete('/', [$controller, 'clear']);
     Route::post('/items', [$controller, 'add']);
 
     Route::patch('/items/{id}', [$controller, 'update'])

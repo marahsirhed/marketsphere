@@ -204,3 +204,13 @@ accounts for doyle-ltd-shop-2.
 
 All completed tests so far were performed on shopdb (Lab).
 Full database performance testing is still required.
+
+## Live frontend integration additions
+
+- GET /api/auth/me: existing Bearer session, returns {user: account}.
+- GET /api/stores/{slug}: public store details plus categories (active products in this store).
+- Catalog products accepts optional sort=newest, price_asc, price_desc; existing default preserved.
+- GET /api/merchant/products accepts optional page and q (title/SKU) for store-scoped page navigation; when page is supplied response also contains page, per_page, total. Original cursor mode remains unchanged.
+- DELETE /api/cart: existing shopper authorization plus existing Redis cart lock; returns empty cart snapshot.
+- The live UI hides unsupported cancellation, profile editing, admin and merchant-order/category management routes. T09 is separate. No payment is processed.
+- These changes do not modify the course schema, checkout transaction or stock adjustment logic. Test on Lab and repeat Full verification. Set distinct REDIS_PREFIX, CACHE_PREFIX and frontend VITE_DATABASE_LABEL for Lab and Full.

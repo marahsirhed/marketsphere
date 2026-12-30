@@ -22,6 +22,15 @@ class ShopperCartController extends Controller
         );
     }
 
+    public function clear(Request $request)
+    {
+        $account = $request->attributes->get('account');
+        return $this->cart->withLock($account, function () use ($account) {
+            $this->cart->clear($account);
+            return $this->snapshot($account);
+        });
+    }
+
     public function add(Request $request)
     {
         $data = $request->validate([

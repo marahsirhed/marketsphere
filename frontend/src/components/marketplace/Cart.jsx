@@ -13,7 +13,11 @@ import { money } from "../../utils/format.js";
 import { DEMO_MODE } from "../../services/api.js";
 import Art from "../../assets/Art.jsx";
 
-export function CartContent({ cart, busy, update, clear, checkout, shop }) {
+export function CartContent({ cart, busy, update, clear, checkout, shop, pendingCheckout }) {
+  if (pendingCheckout) return <div className="cart-summary">
+    <p role="status">A previous checkout needs confirmation. Retry it using the same order reference before changing the bag.</p>
+    <Button className="btn-dark full-width" onClick={checkout}>Resolve previous checkout</Button>
+  </div>;
   if (!cart.items.length)
     return (
       <Empty
@@ -31,7 +35,7 @@ export function CartContent({ cart, busy, update, clear, checkout, shop }) {
   return (
     <>
       <div className="cart-items">
-        {cart.items.map(({ product, quantity, line_total }) => (
+        {cart.items.map(({ product, quantity, line_total, available }) => (
           <article className="cart-item" key={product.id}>
             <div className={`cart-art image-${product.image_key}`}>
               <Art kind={product.image_key} />
@@ -39,7 +43,8 @@ export function CartContent({ cart, busy, update, clear, checkout, shop }) {
             <div className="cart-item-info">
               <span className="product-store">{product.store?.name}</span>
               <h3>{product.name}</h3>
-              <span className="cart-unit">{money(product.price)} each</span>
+              {available === false && <p role="status">Unavailable or insufficient stock</p>}
+              <span className="cart-unit">{product.price == null ? "Unavailable" : money(product.price, cart.currency)} each</span>
               <div className="quantity small">
                 <button
                   aria-label={`Decrease ${product.name}`}
@@ -53,7 +58,7 @@ export function CartContent({ cart, busy, update, clear, checkout, shop }) {
                   aria-label={`Increase ${product.name}`}
                   disabled={
                     busy === `cart-${product.id}` ||
-                    quantity >= Math.min(99, product.stock)
+                    available === false || quantity >= Math.min(99, product.stock)
                   }
                   onClick={() => update(product.id, quantity + 1)}
                 >
@@ -62,7 +67,7 @@ export function CartContent({ cart, busy, update, clear, checkout, shop }) {
               </div>
             </div>
             <div className="cart-line-end">
-              <strong>{money(line_total)}</strong>
+              <strong>{line_total == null ? "Unavailable" : money(line_total, cart.currency)}</strong>
               <button
                 className="icon-btn"
                 aria-label={`Remove ${product.name}`}
@@ -78,7 +83,7 @@ export function CartContent({ cart, busy, update, clear, checkout, shop }) {
       <div className="cart-summary">
         <div className="summary-line">
           <span>Subtotal</span>
-          <strong>{money(cart.subtotal)}</strong>
+          <strong>{money(cart.subtotal, cart.currency)}</strong>
         </div>
         <div className="summary-line subdued">
           <span>Delivery</span>
@@ -86,26 +91,26 @@ export function CartContent({ cart, busy, update, clear, checkout, shop }) {
         </div>
         <div className="summary-line total">
           <span>Total</span>
-          <strong>{money(cart.total)}</strong>
+          <strong>{money(cart.total, cart.currency)}</strong>
         </div>
-        <Button className="btn-dark full-width" onClick={checkout}>
+        <Button className="btn-dark full-width" onClick={checkout} disabled={cart.items.some(i => i.available === false)}>
           Continue to checkout{" "}
         </Button>
         <p className="secure-note">
-          <CreditCard size={14} /> Pay on delivery · No card details needed
+          <CreditCard size={14} /> {DEMO_MODE ? "Pay on delivery · No card details needed" : "Test order · No payment is collected"}
         </p>
         <button
           className="text-button clear-bag"
           onClick={clear}
           disabled={busy === "clear"}
         >
-          Clear bag to shop another store
+          {DEMO_MODE ? "Clear bag to shop another store" : "Clear bag"}
         </button>
       </div>
     </>
   );
 }
-export function CheckoutForm({ user, cart, submit }) {
+export function CheckoutForm({ user, cart, submit, pendingCheckout }) {
   const [address, setAddress] = useState({
       full_name: user.name,
       phone: "",
@@ -120,11 +125,11 @@ export function CheckoutForm({ user, cart, submit }) {
   const send = async (e) => {
     e.preventDefault();
     const nextErrors = {};
-    if (!address.full_name.trim()) nextErrors.full_name = "Enter the recipient's name.";
-    if (!/^[\d+\s()-]{7,20}$/.test(address.phone.trim()))
+    if (DEMO_MODE && !address.full_name.trim()) nextErrors.full_name = "Enter the recipient's name.";
+    if (DEMO_MODE && !/^[\d+\s()-]{7,20}$/.test(address.phone.trim()))
       nextErrors.phone = "Enter a valid phone number.";
     if (!address.city.trim()) nextErrors.city = "Enter a city.";
-    if (address.address_line.trim().length < 5)
+    if (DEMO_MODE && address.address_line.trim().length < 5)
       nextErrors.address_line = "Enter the street, building and apartment.";
     setFieldErrors(nextErrors);
     if (Object.keys(nextErrors).length) return;
@@ -143,7 +148,8 @@ export function CheckoutForm({ user, cart, submit }) {
       <div className="checkout-fields">
         <span className="eyebrow">01 / DELIVERY DETAILS</span>
         <ErrorBox error={error} />
-        <Field
+        {pendingCheckout && <p role="status">Retrying the previous checkout reference. The server will return the existing order if already created.</p>}
+        {DEMO_MODE && <><Field
           label="Full name"
           value={address.full_name}
           onChange={(e) => update("full_name", e.target.value)}
@@ -160,7 +166,7 @@ export function CheckoutForm({ user, cart, submit }) {
           required
           error={fieldErrors.phone}
           placeholder="050 123 4567"
-        />
+        /></> }
         <Field
           label="City"
           value={address.city}
@@ -168,9 +174,10 @@ export function CheckoutForm({ user, cart, submit }) {
           autoComplete="address-level2"
           required
           error={fieldErrors.city}
+          maxLength={80}
           placeholder="Your city"
         />
-        <Field
+        {DEMO_MODE && <Field
           label="Street address & apartment"
           value={address.address_line}
           onChange={(e) => update("address_line", e.target.value)}
@@ -178,12 +185,12 @@ export function CheckoutForm({ user, cart, submit }) {
           required
           error={fieldErrors.address_line}
           placeholder="Street, building and apartment"
-        />
+        />}
         <div className="payment-option">
           <CreditCard size={21} />
           <div>
-            <strong>Pay on delivery</strong>
-            <span>No online charge. Pay when your order arrives.</span>
+            <strong>{DEMO_MODE ? "Pay on delivery" : "Test order"}</strong>
+            <span>{DEMO_MODE ? "No online charge. Pay when your order arrives." : "Creates a pending order. No payment or real delivery is processed."}</span>
           </div>
           <CheckCircle2 size={20} />
         </div>
@@ -206,12 +213,12 @@ export function CheckoutForm({ user, cart, submit }) {
               <strong>{product.name}</strong>
               <span>Qty {quantity}</span>
             </div>
-            <b>{money(line_total)}</b>
+            <b>{line_total == null ? "Unavailable" : money(line_total, cart.currency)}</b>
           </div>
         ))}
         <div className="summary-line">
           <span>Subtotal</span>
-          <strong>{money(cart.subtotal)}</strong>
+          <strong>{money(cart.subtotal, cart.currency)}</strong>
         </div>
         <div className="summary-line subdued">
           <span>Delivery</span>
@@ -219,10 +226,10 @@ export function CheckoutForm({ user, cart, submit }) {
         </div>
         <div className="summary-line total">
           <span>Total</span>
-          <strong>{money(cart.total)}</strong>
+          <strong>{money(cart.total, cart.currency)}</strong>
         </div>
-        <Button type="submit" className="btn-dark full-width" busy={busy}>
-          Place order{" "}
+        <Button type="submit" className="btn-dark full-width" busy={busy} disabled={!pendingCheckout && cart.items.some(i => i.available === false)}>
+          {pendingCheckout ? "Confirm previous order" : "Place order"}{" "}
         </Button>
         <p className="secure-note">
           <ShieldCheck size={15} /> Price and stock checked at confirmation

@@ -10,6 +10,8 @@ import { api } from "../src/services/api.js";
 vi.mock("../src/services/api.js", () => ({
   DEMO_MODE: false,
   onUnauthorized: vi.fn(() => () => {}),
+  getToken: vi.fn(() => "test-token"),
+  setToken: vi.fn(),
   api: {
     get: vi.fn(),
     post: vi.fn(),
@@ -24,6 +26,7 @@ const store = {
   slug: "test-store",
   name: "Integration test store",
   description: "Fixture only",
+  currency: "JOD",
 };
 const pagination = (data = []) => ({
   data,
@@ -47,27 +50,29 @@ const customer = {
 
 function setup(user = null, path = "/") {
   api.get.mockImplementation(async (url) => {
-    if (url === "/csrf") return { user, csrf_token: "test-only" };
-    if (url === "/stores") return pagination([store]);
-    if (url.startsWith("/products?")) return pagination();
-    if (url === "/cart")
+    if (url === "/auth/me") return { user };
+    if (url === "/stores") return { data: [store], page: 1, per_page: 20, total: 1 };
+    if (url === "/stores/test-store") return { ...store, categories: [] };
+    if (url.startsWith("/stores/test-store/products?")) return { store, data: [], page: 1, per_page: 20, total: 0 };
+    if (url === "/cart/items")
       return {
         items: [],
+        store_id: 1, currency: "JOD",
         item_count: 0,
         subtotal: "0.00",
         total: "0.00",
         quote: null,
         store: null,
       };
-    if (url.startsWith("/orders?")) return pagination();
+    if (url.startsWith("/orders?")) return { data: [], page: 1, per_page: 20, total: 0 };
+    if (url === "/merchant/store") return store;
     if (url.startsWith("/merchant/dashboard"))
       return {
-        store,
-        stats: { orders: 0, total_sales: "0.00", products: 0, low_stock: 0 },
-        recent_orders: [],
-        low_stock_products: [],
+        store_id: 1, currency: "JOD", from: "2026-12-01", to: "2026-12-30",
+        summary: { total_orders: 0, sales_orders: 0, sales_total: "0.00", average_order_value: "0.00" },
+        daily_sales: [], top_products: [],
       };
-    if (url.startsWith("/merchant/")) return pagination();
+    if (url.startsWith("/merchant/products?")) return { products: [], page: 1, per_page: 20, total: 0, next_after_id: null };
     throw new Error("Unexpected test request: " + url);
   });
   return render(
@@ -89,7 +94,7 @@ afterEach(() => {
 describe("frontend foundation", () => {
   it("renders the marketplace and navigates to the relocated store directory", async () => {
     setup();
-    await screen.findByRole("heading", { name: /good things/i });
+    await screen.findAllByRole("heading", { name: /integration test store/i });
     fireEvent.click(
       screen.getAllByRole("button", { name: "Our stores", exact: true })[0],
     );

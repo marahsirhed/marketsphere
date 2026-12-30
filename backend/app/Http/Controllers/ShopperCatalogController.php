@@ -37,10 +37,34 @@ class ShopperCatalogController extends Controller
         ]);
     }
 
+    public function store(string $slug)
+    {
+        $store = DB::selectOne(
+            'SELECT id, tenant_id, name, slug, currency FROM stores WHERE slug = ?',
+            [$slug]
+        );
+        if (!$store) {
+            abort(404, 'Store not found');
+        }
+
+        $categories = DB::select(
+            'SELECT DISTINCT category FROM products
+             WHERE store_id = ? AND tenant_id = ? AND is_active = 1
+             ORDER BY category',
+            [$store->id, $store->tenant_id]
+        );
+        $store->categories = array_map(
+            fn ($row) => ['id' => $row->category, 'name' => $row->category],
+            $categories
+        );
+        return response()->json($store);
+    }
+
     public function products(Request $request, string $slug)
     {
         $data = $request->validate([
             'q' => 'sometimes|nullable|string|max:100',
+            'sort' => 'sometimes|in:newest,price_asc,price_desc',
             'category' => 'sometimes|nullable|string|max:60',
             'min_price' => 'sometimes|numeric|min:0|max:99999999.99',
             'max_price' => 'sometimes|numeric|min:0|max:99999999.99',
@@ -111,10 +135,19 @@ class ShopperCatalogController extends Controller
             $params
         )->total;
 
+        // Only fixed SQL expressions are chosen; never interpolate a user value.
+        // Preserve the original id order when no sort is requested.
+        $orderBy = match ($data['sort'] ?? null) {
+            'newest' => 'created_at DESC, id DESC',
+            'price_asc' => 'price ASC, id ASC',
+            'price_desc' => 'price DESC, id ASC',
+            default => 'id ASC'
+        };
+
         $products = DB::select(
             "SELECT id, sku, title, category, price, stock_qty
              FROM products $where
-             ORDER BY id LIMIT ? OFFSET ?",
+             ORDER BY $orderBy LIMIT ? OFFSET ?",
             array_merge($params, [$limit, $offset])
         );
 

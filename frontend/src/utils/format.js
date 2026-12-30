@@ -1,7 +1,7 @@
-export const money = (value) =>
+export const money = (value, currency = "ILS") =>
   new Intl.NumberFormat("en-IL", {
     style: "currency",
-    currency: "ILS",
+    currency,
     maximumFractionDigits: Number(value) % 1 ? 2 : 0,
   }).format(Number(value || 0));
 export const day = (value) =>

@@ -11,6 +11,7 @@ import {
 import { Button } from "../../components/common/ui.jsx";
 import { money } from "../../utils/format.js";
 import Art from "../../assets/Art.jsx";
+import { DEMO_MODE } from "../../services/api.js";
 
 export function ProductCard({ product, index, onOpen, onAdd, busy }) {
   return (
@@ -38,7 +39,7 @@ export function ProductCard({ product, index, onOpen, onAdd, busy }) {
           <button onClick={onOpen}>
             <h3>{product.name}</h3>
           </button>
-          <span className="product-price">{money(product.price)}</span>
+          <span className="product-price">{money(product.price, product.currency || product.store?.currency)}</span>
         </div>
         <div className="product-meta">
           <span>{product.category?.name || "Everyday essentials"}</span>
@@ -69,10 +70,10 @@ export function ProductDetail({ product, add, busy }) {
       <div className="detail-copy">
         <span className="eyebrow">{product.store?.name}</span>
         <h2>{product.name}</h2>
-        <div className="detail-price">{money(product.price)}</div>
+        <div className="detail-price">{money(product.price, product.currency || product.store?.currency)}</div>
         <p>
           {product.description ||
-            "A considered addition to your everyday collection."}
+            (DEMO_MODE ? "A considered addition to your everyday collection." : "Product details from the store catalog.")}
         </p>
         <div className="detail-availability">
           <span
@@ -112,7 +113,7 @@ export function ProductDetail({ product, add, busy }) {
         <div className="detail-facts">
           <div>
             <CreditCard size={17} />
-            <span>Pay on delivery</span>
+            <span>{DEMO_MODE ? "Pay on delivery" : "No online payment"}</span>
           </div>
           <div>
             <Store size={17} />

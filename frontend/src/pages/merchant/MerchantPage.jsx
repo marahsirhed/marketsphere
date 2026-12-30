@@ -71,12 +71,12 @@ function MerchantWorkspace({ user, notify, openModal, refresh, changed }) {
     [productPage, debouncedProductQ],
   );
   const categoriesRequest = useCallback(
-    (options) => merchantService.categories(options),
+    (options) => DEMO_MODE ? merchantService.categories(options) : Promise.resolve({ data: [] }),
     [],
   );
   const ordersRequest = useCallback(
     (options) =>
-      merchantService.orders({ page: orderPage, status }, options),
+      DEMO_MODE ? merchantService.orders({ page: orderPage, status }, options) : Promise.resolve(null),
     [orderPage, status],
   );
   const dashboard = useData(dashboardRequest, refresh),
@@ -84,7 +84,7 @@ function MerchantWorkspace({ user, notify, openModal, refresh, changed }) {
     categories = useData(categoriesRequest, refresh),
     orders = useData(ordersRequest, refresh);
   const store = dashboard.data?.store,
-    stats = dashboard.data?.stats;
+    stats = DEMO_MODE ? dashboard.data?.stats : dashboard.data?.summary;
   const archive = async (p) => {
     setBusy(`archive-${p.id}`);
     try {
@@ -173,10 +173,12 @@ function MerchantWorkspace({ user, notify, openModal, refresh, changed }) {
         </div>
         <Button
           className="btn-dark"
+          disabled={!DEMO_MODE && !store}
           onClick={() =>
             openModal({
               type: "edit-product",
               categories: categories.data?.data || [],
+              currency: store?.currency,
             })
           }
         >
@@ -193,7 +195,7 @@ function MerchantWorkspace({ user, notify, openModal, refresh, changed }) {
           ["products", "Products", Package],
           ["orders", "Orders", ShoppingBag],
           ["categories", "Categories", Grid2X2],
-        ].map(([id, label, Icon]) => (
+        ].filter(([id]) => DEMO_MODE || id === "overview" || id === "products").map(([id, label, Icon]) => (
           <button
             role="tab"
             aria-selected={tab === id}
@@ -211,7 +213,7 @@ function MerchantWorkspace({ user, notify, openModal, refresh, changed }) {
         (dashboard.loading ? (
           <Loading />
         ) : stats ? (
-          <>
+          !DEMO_MODE ? <LiveDashboard dashboard={dashboard.data} /> : <>
             <div className="stats-grid">
               <StatCard
                 label="Booked order value"
@@ -292,6 +294,7 @@ function MerchantWorkspace({ user, notify, openModal, refresh, changed }) {
                             type: "edit-product",
                             product: p,
                             categories: categories.data?.data || [],
+              currency: store?.currency,
                           })
                         }
                       >
@@ -374,7 +377,7 @@ function MerchantWorkspace({ user, notify, openModal, refresh, changed }) {
                             </div>
                           </div>
                         </td>
-                        <td>{money(p.price)}</td>
+                        <td>{money(p.price, store?.currency)}</td>
                         <td>
                           <span className={p.stock < 5 ? "stock-low" : ""}>
                             {p.stock} units
@@ -397,6 +400,7 @@ function MerchantWorkspace({ user, notify, openModal, refresh, changed }) {
                                   type: "edit-product",
                                   product: p,
                                   categories: categories.data?.data || [],
+              currency: store?.currency,
                                 })
                               }
                             >
@@ -614,7 +618,37 @@ function MerchantWorkspace({ user, notify, openModal, refresh, changed }) {
     </main>
   );
 }
-export function ProductForm({ product, categories, onSuccess }) {
+function LiveDashboard({ dashboard }) {
+  const { summary, daily_sales, top_products, currency, from, to } = dashboard;
+  return <>
+    <p className="workspace-disclaimer">Sales period: {from} to {to} · {currency}</p>
+    <div className="stats-grid">
+      <StatCard label="Sales total" value={money(summary.sales_total, currency)} icon={ShoppingBag} note="Paid, fulfilled, shipped and delivered orders" />
+      <StatCard label="All orders" value={summary.total_orders} icon={Package} note="Current store and period" />
+      <StatCard label="Sales orders" value={summary.sales_orders} icon={Grid2X2} note="Excludes pending, cancelled and refunded orders" />
+      <StatCard label="Average order value" value={money(summary.average_order_value, currency)} icon={CheckCircle2} note="Sales orders only" />
+    </div>
+    <div className="dashboard-grid">
+      <section className="panel">
+        <div className="panel-title"><h2>Daily sales</h2></div>
+        <div className="table-scroll"><table className="data-table">
+          <thead><tr><th>Date</th><th>Orders</th><th>Sales</th></tr></thead>
+          <tbody>{daily_sales.map(d => <tr key={d.date}><td>{d.date}</td><td>{d.orders}</td><td>{money(d.sales_total, currency)}</td></tr>)}</tbody>
+        </table></div>
+        {!daily_sales.length && <p>No orders in this period.</p>}
+      </section>
+      <section className="panel">
+        <div className="panel-title"><h2>Top products</h2></div>
+        <div className="table-scroll"><table className="data-table">
+          <thead><tr><th>Product</th><th>Units</th><th>Sales</th></tr></thead>
+          <tbody>{top_products.map(p => <tr key={p.id}><td>{p.title}</td><td>{p.units_sold}</td><td>{money(p.product_sales, currency)}</td></tr>)}</tbody>
+        </table></div>
+        {!top_products.length && <p>No sales in this period.</p>}
+      </section>
+    </div>
+  </>;
+}
+export function ProductForm({ product, categories, currency, onSuccess }) {
   const [form, setForm] = useState(
       product
         ? { ...product, category_id: product.category_id || "" }
@@ -630,6 +664,7 @@ export function ProductForm({ product, categories, onSuccess }) {
           },
     ),
     [busy, setBusy] = useState(false),
+    [adjustment, setAdjustment] = useState(""),
     [fieldErrors, setFieldErrors] = useState({}),
     [error, setError] = useState(null);
   const set = (key, value) => setForm((f) => ({ ...f, [key]: value }));
@@ -638,6 +673,7 @@ export function ProductForm({ product, categories, onSuccess }) {
     const nextErrors = {};
     if (!form.name.trim()) nextErrors.name = "Enter a product name.";
     if (!form.sku.trim()) nextErrors.sku = "Enter a SKU.";
+    if (!DEMO_MODE && !String(form.category_id).trim()) nextErrors.category_id = "Enter a category.";
     const price = Number(form.price);
     if (!Number.isFinite(price) || price < 0)
       nextErrors.price = "Enter a valid non-negative price.";
@@ -650,7 +686,7 @@ export function ProductForm({ product, categories, onSuccess }) {
     setError(null);
     try {
       const body = {
-        category_id: form.category_id ? Number(form.category_id) : null,
+        category_id: DEMO_MODE ? (form.category_id ? Number(form.category_id) : null) : String(form.category_id).trim(),
         name: form.name,
         sku: form.sku,
         description: form.description,
@@ -684,7 +720,7 @@ export function ProductForm({ product, categories, onSuccess }) {
           error={fieldErrors.name}
           onChange={(e) => set("name", e.target.value)}
           required
-          maxLength={160}
+          maxLength={DEMO_MODE ? 160 : 200}
         />
         <div className="form-grid">
           <Field
@@ -693,9 +729,11 @@ export function ProductForm({ product, categories, onSuccess }) {
             error={fieldErrors.sku}
             onChange={(e) => set("sku", e.target.value)}
             required
-            maxLength={80}
+            maxLength={DEMO_MODE ? 80 : 40}
           />
-          <Field label="Category">
+          {!DEMO_MODE ? <Field label="Category" value={form.category_id} required maxLength={60}
+            error={fieldErrors.category_id} onChange={e => set("category_id", e.target.value)} />
+            : <Field label="Category">
             <select
               value={form.category_id}
               onChange={(e) => set("category_id", e.target.value)}
@@ -707,19 +745,19 @@ export function ProductForm({ product, categories, onSuccess }) {
                 </option>
               ))}
             </select>
-          </Field>
+          </Field>}
         </div>
-        <Field label="Description">
+        {DEMO_MODE && <Field label="Description">
           <textarea
             rows={4}
             value={form.description}
             onChange={(e) => set("description", e.target.value)}
             maxLength={5000}
           />
-        </Field>
+        </Field>}
         <div className="form-grid">
           <Field
-            label="Price (ILS)"
+            label={`Price (${currency || (DEMO_MODE ? "ILS" : "store currency")})`}
             type="number"
             error={fieldErrors.price}
             min="0"
@@ -733,22 +771,41 @@ export function ProductForm({ product, categories, onSuccess }) {
             type="number"
             error={fieldErrors.stock}
             min="0"
-            max="999999"
+            max={DEMO_MODE ? "999999" : "2147483647"}
             step="1"
             value={form.stock}
+            disabled={!DEMO_MODE && Boolean(product)}
             onChange={(e) => set("stock", e.target.value)}
             required
           />
         </div>
-        <label className="checkbox-field">
+        {!DEMO_MODE && product && <div>
+          <Field label="Stock adjustment (+ add / − remove)" type="number" step="1"
+            value={adjustment} onChange={e => setAdjustment(e.target.value)} />
+          <Button type="button" className="btn-outline full-width" busy={busy}
+            disabled={!Number.isInteger(Number(adjustment)) || Number(adjustment) === 0}
+            onClick={async () => {
+              setBusy(true); setError(null);
+              try {
+                await merchantService.updateStock(product.id, Number(adjustment));
+                onSuccess();
+              } catch (e) {
+                setError(e);
+                // On an uncertain response, refresh before manually retrying.
+                setAdjustment("");
+              } finally { setBusy(false); }
+            }}>Apply stock adjustment only</Button>
+          <p>Stock changes are applied separately from product details.</p>
+        </div>}
+        {(DEMO_MODE || product) && <label className="checkbox-field">
           <input
             type="checkbox"
             checked={form.active}
             onChange={(e) => set("active", e.target.checked)}
           />
           <span>Visible in the storefront</span>
-        </label>
-        <Button type="submit" className="btn-dark full-width" busy={busy}>
+        </label>}
+        <Button type="submit" className="btn-dark full-width" busy={busy} disabled={!DEMO_MODE && Number(adjustment) !== 0}>
           {product ? "Save product" : "Add to your collection"}
           <Check size={17} />
         </Button>
@@ -757,7 +814,7 @@ export function ProductForm({ product, categories, onSuccess }) {
         <div className={`detail-art image-${form.image_key}`}>
           <Art kind={form.image_key} />
         </div>
-        <Field label="Product illustration">
+        {DEMO_MODE && <Field label="Product illustration">
           <select
             value={form.image_key}
             onChange={(e) => set("image_key", e.target.value)}
@@ -779,12 +836,12 @@ export function ProductForm({ product, categories, onSuccess }) {
               </option>
             ))}
           </select>
-        </Field>
+        </Field>}
         <p>
           Handcrafted illustrations keep the catalog consistent. You can replace
           them with your own imagery in a future release.
         </p>
-        {product && (
+        {DEMO_MODE && product && (
           <small>
             Version {product.version} · Changes are checked for conflicts.
           </small>

@@ -1,13 +1,14 @@
-import { api } from "./api.js";
+import { api, DEMO_MODE } from "./api.js";
 import { ENDPOINTS } from "../config/endpoints.js";
 
+import { pageMeta } from "./liveContract.js";
+
 export const storeService = {
-  list: (page = 1, options) =>
-    api.get(
-      page === 1 ? ENDPOINTS.stores : `${ENDPOINTS.stores}?page=${page}`,
-      options,
-    ),
-  get: (slug, options) => api.get(`${ENDPOINTS.stores}/${slug}`, options),
+  list: async (page = 1, options) => {
+    const r = await api.get(page === 1 ? ENDPOINTS.stores : `${ENDPOINTS.stores}?page=${page}`, options);
+    return DEMO_MODE ? r : pageMeta(r);
+  },
+  get: (slug, options) => api.get(`${ENDPOINTS.stores}/${encodeURIComponent(slug)}`, options),
   products: (slug, params = {}, options) => {
     const query = new URLSearchParams();
     Object.entries(params).forEach(([key, value]) => {

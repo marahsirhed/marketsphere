@@ -1,8 +1,10 @@
-import { api } from "./api.js";
+import { api, DEMO_MODE } from "./api.js";
 import { ENDPOINTS } from "../config/endpoints.js";
 
+import { pageMeta, liveOrder } from "./liveContract.js";
+
 export const orderService = {
-  list: (params = {}, options) => {
+  list: async (params = {}, options) => {
     const query = new URLSearchParams();
     Object.entries(params).forEach(([key, value]) => {
       if (value !== undefined && value !== null && value !== "") {
@@ -10,9 +12,15 @@ export const orderService = {
       }
     });
     const suffix = query.toString();
-    return api.get(`${ENDPOINTS.orders}${suffix ? `?${suffix}` : ""}`, options);
+    const r = await api.get(`${ENDPOINTS.orders}${suffix ? `?${suffix}` : ""}`, options);
+    return DEMO_MODE ? r : pageMeta(r);
   },
-  get: (id, options) => api.get(`${ENDPOINTS.orders}/${id}`, options),
+  get: async (id, options) => {
+    const r = await api.get(`${ENDPOINTS.orders}/${id}`, options);
+    return DEMO_MODE ? r : liveOrder(r);
+  },
   cancel: (id) => api.post(`${ENDPOINTS.orders}/${id}/cancel`, {}),
-  checkout: (payload) => api.post(ENDPOINTS.checkout, payload),
+  checkout: payload => DEMO_MODE ? api.post(ENDPOINTS.checkout, payload)
+    : api.post(ENDPOINTS.checkout, { shipping_city: payload.shipping_address?.city || null },
+        { headers: { "Idempotency-Key": payload.request_key } }),
 };

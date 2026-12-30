@@ -63,9 +63,12 @@ export function AuthProvider({ children }) {
   };
 
   const logout = async () => {
-    await authService.logout();
-    generation.current += 1;
-    setUser(null);
+    try {
+      await authService.logout();
+    } finally {
+      generation.current += 1;
+      setUser(null);
+    }
   };
 
   const refresh = async () => {

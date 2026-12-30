@@ -10,6 +10,7 @@ import {
 } from "../../components/common/ui.jsx";
 import { money, day } from "../../utils/format.js";
 import { useData } from "../../hooks/useData.js";
+import { DEMO_MODE } from "../../services/api.js";
 import { orderService } from "../../services/orderService.js";
 
 export function OrdersPage({
@@ -91,14 +92,14 @@ function OrdersList({ onShop, onView, onCancel, busy, refresh }) {
                     <p>{day(order.created_at)}</p>
                   </div>
                   <Badge status={order.status} />
-                  <strong>{money(order.total)}</strong>
+                  <strong>{money(order.total, order.currency)}</strong>
                 </div>
                 <div className="order-card-foot">
                   <span>
-                    <CreditCard size={15} /> Pay on delivery
+                    <CreditCard size={15} /> {DEMO_MODE ? "Pay on delivery" : "Order status shown above"}
                   </span>
                   <div>
-                    {order.status === "pending" && (
+                    {DEMO_MODE && order.status === "pending" && (
                       <button
                         className="text-button muted"
                         disabled={busy === `cancel-${order.id}`}

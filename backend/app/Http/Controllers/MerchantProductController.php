@@ -23,12 +23,42 @@ class MerchantProductController extends Controller
     {
         $data = $request->validate([
             'limit' => 'sometimes|integer|min:1|max:100',
-            'after_id' => 'sometimes|integer|min:0'
+            'after_id' => 'sometimes|integer|min:0',
+            'page' => 'sometimes|integer|min:1|max:100000',
+            'q' => 'sometimes|nullable|string|max:100'
         ]);
 
         $account = $request->attributes->get('account');
         $limit = (int) ($data['limit'] ?? 20);
         $afterId = (int) ($data['after_id'] ?? 0);
+
+        // Optional page-based view for the existing merchant UI.
+        // Existing cursor clients retain their original response.
+        if (isset($data['page'])) {
+            $page = (int) $data['page'];
+            $where = 'WHERE store_id = ? AND tenant_id = ?';
+            $params = [$account->store_id, $account->tenant_id];
+
+            if (isset($data['q']) && $data['q'] !== '') {
+                $where .= " AND (title LIKE ? ESCAPE '!' OR sku LIKE ? ESCAPE '!')";
+                $term = '%' . strtr($data['q'], ['!' => '!!', '%' => '!%', '_' => '!_']) . '%';
+                $params[] = $term;
+                $params[] = $term;
+            }
+
+            $total = DB::selectOne("SELECT COUNT(*) AS total FROM products $where", $params)->total;
+            $products = DB::select(
+                "SELECT id, store_id, sku, title, category, price, stock_qty, is_active
+                 FROM products $where ORDER BY id LIMIT ? OFFSET ?",
+                array_merge($params, [$limit, ($page - 1) * $limit])
+            );
+
+            return response()->json([
+                'products' => $products,
+                'next_after_id' => count($products) === $limit ? end($products)->id : null,
+                'page' => $page, 'per_page' => $limit, 'total' => (int) $total
+            ]);
+        }
 
         $products = DB::select(
             'SELECT id, store_id, sku, title, category,

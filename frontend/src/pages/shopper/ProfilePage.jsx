@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { UserRound, Check, LogOut, LayoutDashboard } from "lucide-react";
 import { Empty, ErrorBox, Button, Field } from "../../components/common/ui.jsx";
+import { DEMO_MODE } from "../../services/api.js";
 import { authService } from "../../services/authService.js";
 
 export function ProfilePage({ user, setUser, onSignIn, onLogout, notify, go }) {
@@ -106,7 +107,12 @@ function ProfileForm({ user, setUser, onLogout, notify, go }) {
             <LogOut size={17} /> Sign out
           </button>
         </aside>
-        <form className="panel profile-form" onSubmit={save}>
+        {!DEMO_MODE ? <section className="panel profile-form">
+          <h2>Account details</h2>
+          <p>{user.email}</p>
+          <p>Role: {user.role === "customer" ? "shopper" : user.role}</p>
+          <p>Store ID: {user.store_id}</p>
+        </section> : <form className="panel profile-form" onSubmit={save}>
           <h2>Personal details</h2>
           <p>Update your name, email or password.</p>
           <ErrorBox error={error} />
@@ -138,7 +144,7 @@ function ProfileForm({ user, setUser, onLogout, notify, go }) {
           <Button type="submit" className="btn-dark" busy={busy}>
             Save changes <Check size={17} />
           </Button>
-        </form>
+        </form>}
       </div>
     </main>
   );

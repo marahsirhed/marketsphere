@@ -4,11 +4,16 @@ import { ErrorBox, Button, Field } from "../../components/common/ui.jsx";
 import { DEMO_MODE } from "../../services/api.js";
 import { useAuth } from "../../contexts/AuthContext.jsx";
 
-export function AuthForm({ onSuccess }) {
+export function AuthForm({ onSuccess, stores = [], selected = null }) {
   const { login, register: createAccount } = useAuth();
   const [register, setRegister] = useState(false),
     [form, setForm] = useState({
       name: "",
+      first_name: "",
+      last_name: "",
+      store_slug: selected?.slug || "",
+      role: "shopper",
+      country_code: "PS",
       email: "",
       password: "",
       password_confirmation: "",
@@ -74,7 +79,34 @@ export function AuthForm({ onSuccess }) {
         </button>
       </div>
       <ErrorBox error={error} />
-      {register && (
+      {!DEMO_MODE && (
+        <>
+          <Field label="Store">
+            <input required list="auth-stores" value={form.store_slug}
+              onChange={(e) => field("store_slug", e.target.value)}
+              placeholder="Store slug" />
+            <datalist id="auth-stores">
+              {stores.map((s) => <option key={s.id} value={s.slug}>{s.name}</option>)}
+            </datalist>
+          </Field>
+          {!register && <Field label="Account type">
+            <select value={form.role} onChange={(e) => field("role", e.target.value)}>
+              <option value="shopper">Shopper</option>
+              <option value="merchant">Merchant</option>
+            </select>
+          </Field>}
+          {register && <>
+            <Field label="First name" required maxLength={60} value={form.first_name}
+              onChange={(e) => field("first_name", e.target.value)} />
+            <Field label="Last name" required maxLength={60} value={form.last_name}
+              onChange={(e) => field("last_name", e.target.value)} />
+            <Field label="Country code (two letters)" required maxLength={2}
+              pattern="[A-Za-z]{2}" value={form.country_code}
+              onChange={(e) => field("country_code", e.target.value.toUpperCase())} />
+          </>}
+        </>
+      )}
+      {register && DEMO_MODE && (
         <Field
           label="Your name"
           value={form.name}

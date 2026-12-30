@@ -41,37 +41,22 @@ describe("shared UI primitives", () => {
     expect(input.getAttribute("aria-describedby")).toContain("-hint");
   });
 
-  it("blocks checkout submission when delivery fields are invalid", () => {
+  it("blocks live checkout when the city is missing", () => {
     const submit = vi.fn();
     render(
-      <CheckoutForm
-        user={{ name: "Test Customer" }}
-        cart={{ store: { name: "Test Store" }, items: [], subtotal: "0", total: "0" }}
-        submit={submit}
-      />,
+      <CheckoutForm user={{ name: "Test Customer" }}
+        cart={{ items: [], subtotal: "0", total: "0", currency: "JOD" }}
+        submit={submit} />
     );
-    fireEvent.change(screen.getByRole("textbox", { name: "Full name" }), {
-      target: { value: "Test Customer" },
-    });
-    fireEvent.change(screen.getByRole("textbox", { name: "Phone number" }), {
-      target: { value: "bad" },
-    });
-    fireEvent.change(screen.getByRole("textbox", { name: "City" }), {
-      target: { value: "Ramallah" },
-    });
-    fireEvent.change(
-      screen.getByRole("textbox", { name: "Street address & apartment" }),
-      { target: { value: "12 Test Street" } },
-    );
-    fireEvent.click(screen.getByRole("button", { name: /place order/i }));
-    expect(screen.getByRole("alert").textContent).toContain("valid phone");
+    fireEvent.submit(screen.getByRole("button", { name: /place order/i }).closest("form"));
+    expect(screen.getByText("Enter a city.")).toBeTruthy();
     expect(submit).not.toHaveBeenCalled();
   });
 
   it("blocks merchant product submission with invalid name, SKU and stock", () => {
     const onSuccess = vi.fn();
     render(<ProductForm categories={[]} onSuccess={onSuccess} />);
-    fireEvent.change(screen.getByRole("spinbutton", { name: "Price (ILS)" }), {
+    fireEvent.change(screen.getByRole("spinbutton", { name: "Price (store currency)" }), {
       target: { value: "-1" },
     });
     fireEvent.change(screen.getByRole("spinbutton", { name: "Stock quantity" }), {

@@ -15,10 +15,10 @@ export function useData(path, dep = 0) {
         : api.get(path, { signal: controller.signal });
     request
       .then((d) => {
-        setData(d);
+        if (!controller.signal.aborted) setData(d);
       })
       .catch((e) => {
-        if (e.code !== "cancelled") setError(e);
+        if (!controller.signal.aborted && e.code !== "cancelled") setError(e);
       })
       .finally(() => {
         if (controller.signal.aborted) return;

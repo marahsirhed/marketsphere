@@ -14,6 +14,7 @@ import { day } from "../../utils/format.js";
 import { storeTags, storeThemes } from "../../utils/constants.js";
 import { ProductCard } from "../../components/marketplace/Product.jsx";
 import Art from "../../assets/Art.jsx";
+import { DEMO_MODE } from "../../services/api.js";
 
 export function MarketplacePage({
   selected,
@@ -55,7 +56,7 @@ export function MarketplacePage({
             {selected ? (
               <>
                 {selected.name}
-                <span className="serif">, thoughtfully.</span>
+                <span className="serif">{DEMO_MODE ? ", thoughtfully." : ""}</span>
               </>
             ) : (
               <>
@@ -203,7 +204,7 @@ export function MarketplacePage({
         </div>
         <div className="catalog-toolbar">
           <div className="store-tabs" role="group" aria-label="Filter by store">
-            <button
+            {DEMO_MODE && <button
               className={!selected ? "selected" : ""}
               onClick={() => {
                 setSelected(null);
@@ -211,7 +212,7 @@ export function MarketplacePage({
               }}
             >
               All finds
-            </button>
+            </button>}
             {stores.slice(0, 6).map((s) => (
               <button
                 className={selected?.id === s.id ? "selected" : ""}
@@ -271,7 +272,7 @@ export function MarketplacePage({
             {categories.map((c) => (
               <button
                 key={c.id}
-                className={Number(category) === c.id ? "selected" : ""}
+                className={String(category) === String(c.id) ? "selected" : ""}
                 onClick={() => setCategory(String(c.id))}
               >
                 {c.name}
