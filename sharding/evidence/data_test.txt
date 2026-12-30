@@ -1,0 +1,34 @@
+=== SOURCE SAMPLE ===
+Tenants: 180
+Stores: 200
+Orders: 20000
+
+=== SHARD 0 ===
+tenants: 90
+stores: 100
+orders: 10000
+Correct shard placement: PASS
+Exact order data match: PASS
+
+=== SHARD 1 ===
+tenants: 90
+stores: 100
+orders: 10000
+Correct shard placement: PASS
+Exact order data match: PASS
+
+=== CROSS-SHARD TOTALS ===
+AED 280298.79
+EGP 216549.92
+EUR 466662.14
+GBP 144597.82
+ILS 572394.41
+INR 29904.90
+JOD 311143.67
+SAR 269122.88
+TRY 181040.11
+USD 153943.04
+No duplicated or missing orders: PASS
+Cross-shard totals match source sample: PASS
+
+SHARDING DATA TEST: PASS
