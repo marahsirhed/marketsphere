@@ -1,0 +1,27 @@
+﻿Laravel PHPUnit (temporary process-only test key; no .env changes):
+{"tool":"phpunit","result":"passed","tests":20,"passed":20,"assertions":94,"duration_ms":742}
+
+Frontend Vitest:
+
+> marketsphere-frontend@1.0.0 test
+> vitest run --environment jsdom --no-color
+
+
+ RUN  v3.2.7 C:/Users/Msys/Desktop/marketsphere/frontend
+
+ ✓ tests/api-mode.test.js (5 tests) 13ms
+ ✓ tests/live-auth-catalog.test.js (4 tests) 13ms
+ ✓ tests/live-commerce.test.js (6 tests) 15ms
+ ✓ tests/shared-ui.test.jsx (7 tests) 265ms
+ ✓ tests/foundation.test.jsx (8 tests) 511ms
+
+ Test Files  5 passed (5)
+      Tests  30 passed (30)
+   Start at  22:59:08
+   Duration  2.73s (transform 564ms, setup 0ms, collect 1.84s, tests 817ms, environment 4.08s, prepare 803ms)
+
+
+
+
+
+

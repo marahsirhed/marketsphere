@@ -115,10 +115,119 @@ class ElasticsearchService
         return $body;
     }
 
-    private function send(callable $operation, string $description): Response
+    public function searchProducts(array $definition): array
+    {
+        $requestedSize = $definition['size'] ?? null;
+
+        if (!is_int($requestedSize) || $requestedSize < 1) {
+            throw new RuntimeException(
+                'A positive product search page size is required.'
+            );
+        }
+
+        $response = $this->send(
+            fn (PendingRequest $request) => $request->post(
+                $this->productIndexPath().'/_search',
+                $definition
+            ),
+            'Searching the product index',
+            (int) config('elasticsearch.search_timeout', 3),
+            (int) config('elasticsearch.search_connect_timeout', 1)
+        );
+        $body = $this->assertSuccessful($response, 'Searching the product index');
+        $hits = $body['hits'] ?? null;
+
+        if (!is_array($hits)) {
+            throw new RuntimeException(
+                'Elasticsearch returned an invalid product search response.'
+            );
+        }
+
+        $total = $hits['total'] ?? null;
+
+        if (is_int($total)) {
+            $totalValue = $total;
+        } elseif (is_array($total)
+            && ($total['relation'] ?? null) === 'eq'
+            && is_int($total['value'] ?? null)) {
+            $totalValue = $total['value'];
+        } else {
+            throw new RuntimeException(
+                'Elasticsearch returned an invalid or inexact product total.'
+            );
+        }
+
+        if ($totalValue < 0 || !is_array($hits['hits'] ?? null)) {
+            throw new RuntimeException(
+                'Elasticsearch returned an invalid product search response.'
+            );
+        }
+
+        if (count($hits['hits']) > $requestedSize) {
+            throw new RuntimeException(
+                'Elasticsearch returned more product hits than requested.'
+            );
+        }
+
+        $documents = [];
+        $ids = [];
+        $seen = [];
+
+        foreach ($hits['hits'] as $hit) {
+            if (!is_array($hit)) {
+                throw new RuntimeException(
+                    'Elasticsearch returned an invalid product search hit.'
+                );
+            }
+
+            $id = $hit['_id'] ?? null;
+
+            if ((!is_string($id) && !is_int($id))
+                || !ctype_digit((string) $id)
+                || !is_array($hit['_source'] ?? null)) {
+                throw new RuntimeException(
+                    'Elasticsearch returned an invalid product search hit.'
+                );
+            }
+
+            $id = (string) $id;
+
+            if (isset($seen[$id])) {
+                throw new RuntimeException(
+                    'Elasticsearch returned a duplicate product search hit.'
+                );
+            }
+
+            $seen[$id] = true;
+            $ids[] = $id;
+            $documents[] = [
+                'id' => $id,
+                'source' => $hit['_source'],
+            ];
+        }
+
+        if ($totalValue < count($ids)) {
+            throw new RuntimeException(
+                'Elasticsearch returned more product hits than its total.'
+            );
+        }
+
+        return [
+            'total' => $totalValue,
+            'ids' => $ids,
+            'documents' => $documents,
+        ];
+    }
+
+    private function send(
+        callable $operation,
+        string $description,
+        ?int $timeout = null,
+        ?int $connectTimeout = null
+    ): Response
     {
         try {
-            return $operation($this->request());
+            return $operation($this->request($timeout, $connectTimeout));
         } catch (ConnectionException $exception) {
             throw new RuntimeException(
                 "$description failed because Elasticsearch could not be reached.",
@@ -128,19 +237,24 @@ class ElasticsearchService
         }
     }
 
-    private function request(): PendingRequest
+    private function request(
+        ?int $timeout = null,
+        ?int $connectTimeout = null
+    ): PendingRequest
     {
         $url = rtrim((string) config('elasticsearch.url'), '/');
-        $timeout = (int) config('elasticsearch.timeout');
+        $timeout ??= (int) config('elasticsearch.timeout');
+        $connectTimeout ??= (int) config('elasticsearch.connect_timeout', 5);
 
-        if ($url === '' || $timeout < 1) {
+        if ($url === '' || $timeout < 1 || $connectTimeout < 1) {
             throw new RuntimeException(
-                'Configure a valid Elasticsearch URL and positive request timeout.'
+                'Configure a valid Elasticsearch URL and positive request timeouts.'
             );
         }
 
         $request = Http::baseUrl($url)
             ->timeout($timeout)
+            ->connectTimeout($connectTimeout)
             ->acceptJson();
         $username = config('elasticsearch.username');
         $password = config('elasticsearch.password');

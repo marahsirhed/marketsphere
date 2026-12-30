@@ -1,0 +1,3 @@
+﻿Log lines appended for this fallback request (no query text or credentials):
+[2026-12-30 21:06:06] local.WARNING: Elasticsearch product search failed; using MySQL fallback. {"exception_type":"RuntimeException"} 
+

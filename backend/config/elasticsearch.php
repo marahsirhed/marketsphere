@@ -7,5 +7,10 @@ return [
     'product_index' => env('ELASTICSEARCH_PRODUCT_INDEX', 'marketsphere-full-products'),
     'product_mapping' => base_path('../elasticsearch/product-mapping.json'),
     'timeout' => (int) env('ELASTICSEARCH_TIMEOUT', 60),
+    'connect_timeout' => (int) env('ELASTICSEARCH_CONNECT_TIMEOUT', 5),
     'batch_size' => (int) env('ELASTICSEARCH_PRODUCT_BATCH_SIZE', 500),
+    'search_enabled' => env('ELASTICSEARCH_SEARCH_ENABLED', false),
+    'search_timeout' => (int) env('ELASTICSEARCH_SEARCH_TIMEOUT', 3),
+    'search_connect_timeout' => (int) env('ELASTICSEARCH_SEARCH_CONNECT_TIMEOUT', 1),
+    'search_max_result_window' => (int) env('ELASTICSEARCH_SEARCH_MAX_RESULT_WINDOW', 10000),
 ];

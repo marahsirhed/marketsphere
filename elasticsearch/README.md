@@ -296,6 +296,45 @@ indexing result.
   correct the source/configuration issue, and rerun; successful documents are
   safe to upsert again.
 
+## Checkpoint 3 — shopper search integration
+
+The existing `GET /api/stores/{slug}/products` endpoint can use Elasticsearch
+for non-empty text searches. The opt-in
+`ELASTICSEARCH_SEARCH_ENABLED` feature flag defaults to `false`; set it to
+`true` in the Laravel process/environment to enable search. Search requests
+have independent connect/request timeouts and respect
+`ELASTICSEARCH_SEARCH_MAX_RESULT_WINDOW` (default 10,000). The API uses MySQL
+for ordinary browsing without a search term and as a fallback for disabled,
+unavailable, timed-out, invalid, or out-of-window Elasticsearch searches.
+
+Search supports fuzzy title matches, exact and substring SKU matches,
+category/price filters, the existing explicit sort modes, relevance ordering
+when a text search has no explicit sort, pagination and exact indexed hit
+totals. Every query applies server-resolved tenant/store and active-status
+filters. Hits are then revalidated and hydrated from MySQL before being
+returned. Client-supplied tenant/store IDs do not change the resolved scope.
+The frontend's existing `category_id` parameter is supported alongside
+`category`.
+
+There is not yet automatic synchronization. MySQL-backed validation protects
+the current page's tenant/store scope and active status, but indexed matches
+and totals can become stale after product changes until the indexing command
+is rerun. Deeper pages fall back to MySQL instead of exceeding the
+Elasticsearch result window. Text-query default ordering is intentionally
+relevance-based; explicit `newest`, `price_asc`, and `price_desc` ordering is
+preserved.
+
+Actual requests, responses, fallback output, automated tests and reproduction
+instructions are in
+[`../evidence/elasticsearch/03_search_integration/`](../evidence/elasticsearch/03_search_integration/).
+The live verification used
+store `abbott-munoz-kids-190` (store 190, tenant 10), found product 59433 by
+title, typo, exact SKU and partial SKU, and confirmed category/price filters,
+sorting, pagination, inactive exclusion, and resistance to forged tenant/store
+parameters. A separate process with an unreachable Elasticsearch URL
+returned the same actual product via MySQL fallback. Formal search-performance
+comparisons remain for Checkpoint 6.
+
 ## Stop services
 
 ```bash
@@ -329,5 +368,9 @@ Checkpoint 2 product-indexing evidence is stored in:
 Checkpoint 1: Elasticsearch and Kibana environment setup verified.
 
 Checkpoint 2: product mapping, Laravel bulk indexing and verification are
-implemented. Product synchronization, performance benchmarking and analytics
+implemented.
+
+Checkpoint 3: opt-in Elasticsearch shopper search with MySQL fallback,
+authoritative result validation and tenant/store isolation is implemented.
+Product synchronization, formal performance benchmarking and analytics
 dashboards remain future checkpoints.
