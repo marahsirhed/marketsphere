@@ -1,0 +1,29 @@
+{
+  "name": "marketsphere-frontend",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "dev:live": "npm run dev",
+    "dev:demo": "vite --host 0.0.0.0 --mode demo",
+    "build": "vite build",
+    "build:demo": "vite build --mode demo --outDir dist-demo",
+    "preview": "vite preview --host 0.0.0.0",
+    "test:demo": "node tests/demo-behavior.mjs",
+    "test": "vitest run --environment jsdom"
+  },
+  "dependencies": {
+    "@vitejs/plugin-react": "^4.4.1",
+    "lucide-react": "^0.468.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "react-router-dom": "^7.18.8",
+    "vite": "^6.3.5"
+  },
+  "devDependencies": {
+    "@testing-library/react": "^16.3.3",
+    "jsdom": "^26.1.0",
+    "vitest": "^3.2.7"
+  }
+}
