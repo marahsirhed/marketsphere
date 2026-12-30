@@ -28,9 +28,11 @@ class MerchantDashboardController extends Controller
             $to = CarbonImmutable::parse($data['to'])->startOfDay();
         } else {
             $latest = DB::selectOne(
-                'SELECT MAX(created_at) AS latest
+                'SELECT created_at AS latest
                  FROM orders
-                 WHERE store_id = ? AND tenant_id = ?',
+                 WHERE store_id = ? AND tenant_id = ?
+                 ORDER BY created_at DESC
+                 LIMIT 1',
                 [$account->store_id, $account->tenant_id]
             );
 

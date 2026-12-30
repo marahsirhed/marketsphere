@@ -1,0 +1,21 @@
+=== MERCHANT DASHBOARD ===
+HTTP status: 200
+Store ID: 2
+Currency: JOD
+Period: 2026-08-14 to 2026-09-12
+Total orders: 16073
+Sales orders: 14310
+Total sales: 1892307.31
+Average order value: 132.236709
+Daily records: 30
+Top products: 10
+Daily and total sales match: PASS
+Store isolation: PASS
+Invalid date range: PASS
+
+=== FULL PERFORMANCE BASELINE ===
+Requests: 20
+Average: 1687.77 ms
+P95: 3157.63 ms
+Maximum: 5777.10 ms
+DASHBOARD TESTS: PASS

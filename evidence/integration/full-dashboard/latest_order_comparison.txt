@@ -1,0 +1,13 @@
+=== BEFORE ===
+-> Aggregate: max(orders.created_at)  (cost=45610 rows=1) (actual time=1056..1056 rows=1 loops=1)
+    -> Filter: (orders.tenant_id = 2)  (cost=39715 rows=58945) (actual time=1.78..1029 rows=307900 loops=1)
+        -> Index lookup on orders using idx_orders_store_status_created (store_id=2)  (cost=39715 rows=589446) (actual time=1.77..1015 rows=307900 loops=1)
+
+=== AFTER ===
+-> Limit: 1 row(s)  (cost=43788 rows=1) (actual time=0.545..0.545 rows=1 loops=1)
+    -> Filter: (orders.tenant_id = 2)  (cost=43788 rows=64149) (actual time=0.544..0.544 rows=1 loops=1)
+        -> Index range scan on orders using idx_orders_store_created over (store_id = 2) (reverse), with index condition: (orders.store_id = 2)  (cost=43788 rows=641494) (actual time=0.544..0.544 rows=1 loops=1)
+
+"2026-09-12 23:59:10" // vendor/psy/psysh/src/ExecutionClosure.php(41) : eval()'d code:13
+"2026-09-12 23:59:10" // vendor/psy/psysh/src/ExecutionClosure.php(41) : eval()'d code:13
+SAME RESULT: PASS
