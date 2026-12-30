@@ -175,6 +175,7 @@ management features are not represented as implemented.
 - [T04 Transactions](T04_Transactions_Recovery.sql)
 - [T05 Concurrency](T05_README.md)
 - [T06 Partitioning](partitioning/partition_01_DEPLOYMENT.md)
+- [T06 Sharding Bonus](sharding/README.md) — optional
 - [T07 Backup and Recovery](T07_README.md)
 - [T08 Replication and HA](T08_README.md) — optional
 - [T09 Operations and Alerts](T09_README.md)
