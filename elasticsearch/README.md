@@ -2,7 +2,9 @@
 
 ## Overview
 
-This module introduces Elasticsearch for product searching and Kibana for catalog and search-performance analytics within the MarketSphere DB102 capstone project.
+This module documents the opt-in Elasticsearch search integration, catalog and
+multi-tenant Kibana dashboards, and measured API comparison for the MarketSphere
+DB102 capstone project. MySQL remains authoritative for transactional data.
 
 MySQL remains the authoritative database for transactional operations.
 
@@ -135,11 +137,12 @@ Individual Bulk API failures are reported and cause a nonzero command exit.
 The command does not write to MySQL, delete an Elasticsearch index, or
 automatically rebuild an index.
 
-Repeated runs safely replace documents with matching IDs. This is a full
-upsert pass, not ongoing synchronization: products removed from MySQL are not
-removed from Elasticsearch, and changes made while a run is in progress may
-require another pass. Resolve mapping mismatches explicitly; the command will
-not delete or recreate an index to resolve them.
+Repeated runs safely replace documents with matching IDs. This indexing
+command is a full upsert pass, not the ongoing synchronization mechanism:
+products removed while it runs may require reconciliation, and changes made
+during a run may require another pass. Direct synchronization and periodic
+reconciliation are documented in Checkpoint 4. Resolve mapping mismatches
+explicitly; the command will not delete or recreate an index to resolve them.
 
 ### Checkpoint 2 verified results
 
@@ -316,13 +319,13 @@ returned. Client-supplied tenant/store IDs do not change the resolved scope.
 The frontend's existing `category_id` parameter is supported alongside
 `category`.
 
-There is not yet automatic synchronization. MySQL-backed validation protects
-the current page's tenant/store scope and active status, but indexed matches
-and totals can become stale after product changes until the indexing command
-is rerun. Deeper pages fall back to MySQL instead of exceeding the
-Elasticsearch result window. Text-query default ordering is intentionally
-relevance-based; explicit `newest`, `price_asc`, and `price_desc` ordering is
-preserved.
+The API uses MySQL-backed validation to protect the current page's
+tenant/store scope and active status. Product changes are synchronized after
+commit and periodic reconciliation repairs stale or missing documents; totals
+can still be briefly stale between a source change and synchronization.
+Deeper pages fall back to MySQL instead of exceeding the Elasticsearch result
+window. Text-query default ordering is intentionally relevance-based;
+explicit `newest`, `price_asc`, and `price_desc` ordering is preserved.
 
 Actual requests, responses, fallback output, automated tests and reproduction
 instructions are in
@@ -332,8 +335,8 @@ store `abbott-munoz-kids-190` (store 190, tenant 10), found product 59433 by
 title, typo, exact SKU and partial SKU, and confirmed category/price filters,
 sorting, pagination, inactive exclusion, and resistance to forged tenant/store
 parameters. A separate process with an unreachable Elasticsearch URL
-returned the same actual product via MySQL fallback. Formal search-performance
-comparisons remain for Checkpoint 6.
+returned the same actual product via MySQL fallback. Checkpoint 4 below adds
+ongoing after-commit synchronization and periodic reconciliation.
 
 ## Checkpoint 3.1 — global discovery
 
@@ -383,9 +386,9 @@ Changed or missing indexed match fields trigger the MySQL fallback. If search
 is disabled, Elasticsearch is unavailable/invalid, or a request exceeds the
 configured result window, the relevant MySQL `LIKE` implementation is used.
 The MySQL fallback is substring-based and cannot reproduce Elasticsearch
-fuzzy matching. As with Checkpoint 3, changes are not synchronized into the
-index automatically; re-run the store and product indexing commands after
-source changes.
+fuzzy matching. Product and store writes that use the existing synchronization
+paths are indexed after commit; see Checkpoint 4 for the remaining write-path
+and race limitations.
 
 The live marketplace offers a "This store / All stores" product-search scope.
 The store directory has a debounced search field and paginates matching stores.
@@ -397,6 +400,130 @@ Automated coverage and reproducible commands are in
 [`../evidence/elasticsearch/03_1_global_discovery/`](../evidence/elasticsearch/03_1_global_discovery/).
 Live index creation and production-data verification are recorded separately
 there; do not treat mocked tests as live Elasticsearch or MySQL evidence.
+
+## Checkpoint 4 — synchronization and reconciliation
+
+Initial product indexing includes every product, including inactive records;
+inactive documents retain `is_active=false` and shopper search excludes them.
+Direct product changes and successful checkout stock changes synchronize after
+the MySQL transaction commits. A missing MySQL product is removed from the
+index. Elasticsearch failures are logged and do not roll back an already
+committed MySQL write. `ELASTICSEARCH_SYNC_ENABLED` controls synchronization
+independently of the search feature flag.
+
+The scheduled `marketsphere:search-reconcile --batch-size=500` command runs
+every 15 minutes when Laravel's scheduler is active. Reconciliation uses
+`Cache::lock` on the configured Redis cache store with a 900-second command
+lock; scheduler overlap protection is 30 minutes. The verified production
+dry-run completed in 5.96 seconds without writes or deletions. The former
+2,923 obsolete candidates were inactive products, not deleted records. After
+eligibility was corrected, all 60,001 MySQL products matched Elasticsearch
+and the read-only dry-run found zero obsolete candidates.
+
+Isolated SQLite and temporary-index tests also verified creation, updates,
+activation/deactivation, after-commit stock changes, rollback, failure
+handling, missing/stale/deleted document reconciliation, idempotency, and
+tenant/store/active filters. These are isolated integration tests, not a
+production write reconciliation. Full production reconciliation writes were
+not run. The existing application has no store mutation endpoints, so store
+mutation synchronization could not be exercised through an application API.
+
+Direct synchronization and reconciliation are not version-serialized. An
+older in-flight deterministic-ID write can temporarily replace newer indexed
+fields; a later synchronization or reconciliation converges the index. Strict
+stale-write prevention would require versioning or an outbox.
+
+Checkpoint 4 evidence and reproduction instructions:
+[`../evidence/elasticsearch/04_synchronization/`](../evidence/elasticsearch/04_synchronization/).
+The isolated regression run recorded 38 backend tests and 181 assertions
+(zero failures or skips), 31 frontend tests, and a successful production
+build. The full backend test database was forced to in-memory SQLite and did
+not use `shopdb_full`.
+
+## Checkpoint 5 — Kibana dashboards
+
+The `MarketSphere Products` data view uses
+`marketsphere-full-products` without a time field. The verified index mapping
+supports aggregations on product, tenant, store, category, price, stock,
+active-status and creation-time fields. The dashboards are intended for
+authorized administrative analytics; dashboard controls are not tenant
+security boundaries.
+
+Two dashboards load from live Elasticsearch data:
+
+- [MarketSphere — Product Catalog Analytics](http://localhost:5601/app/dashboards#/view/marketsphere-product-catalog-analytics)
+- [MarketSphere — Multi-Tenant Analytics](http://localhost:5601/app/dashboards#/view/marketsphere-multi-tenant-analytics)
+
+The captured live values were 60,001 products, 57,078 active, 2,923 inactive,
+average price 37.594, total stock 22,031,620 and 4,726 out-of-stock products.
+The multi-tenant dashboard showed 180 tenants and 200 stores. MySQL parity was
+verified; Elasticsearch cardinality aggregations are approximate, while the
+authoritative MySQL distinct counts are exact. Tenant and store controls
+updated the dashboard counts when selected. The current saved visualizations
+are Kibana classic visualization objects (16 panels across the dashboards),
+not Lens visualizations.
+
+Import the saved objects in Kibana 8.17.0 using **Stack Management → Saved
+Objects → Import**, select
+[`kibana/marketsphere-dashboards.ndjson`](kibana/marketsphere-dashboards.ndjson),
+and enable overwrite only when intentionally replacing these objects. The
+export contains both dashboards, all 16 referenced visualizations, and the
+data view. Dashboard and export verification are recorded in
+[`../evidence/elasticsearch/05_kibana_dashboards/`](../evidence/elasticsearch/05_kibana_dashboards/).
+No search-performance or synchronization-monitoring dashboard was created.
+
+## Checkpoint 6 — API benchmark and search quality
+
+The reproducible sequential benchmark is
+[`../evidence/elasticsearch/06_performance_benchmarking/benchmark.ps1`](../evidence/elasticsearch/06_performance_benchmarking/benchmark.ps1).
+It starts two temporary Laravel processes with process-only feature-flag
+overrides, uses the same MySQL database and API parameters, verifies
+Elasticsearch attribution from the fallback logs, and stops only the
+temporary processes it started. Pause the scheduler before running it; the
+script requires `-SchedulerPaused` and independently refuses to run while a
+Laravel scheduler process is active. It performs no concurrent or stress
+testing and does not modify `.env`, indexes, mappings, schema, or records.
+
+The captured run used PHP 8.3.38, Laravel, MySQL `shopdb_full`, Redis and
+Elasticsearch 8.17.0 with 60,001 products. For each of eight scenarios and
+each engine it ran five warm-ups followed by 30 sequential measured requests:
+480 measured requests total, all successful, with zero verified Elasticsearch
+fallbacks. P95 uses nearest-rank (`ceil(0.95 × n)`) over successful requests.
+The table gives measured API medians/P95 and median speedup; detailed
+per-request data and result counts are in the evidence directory.
+
+| Scenario | MySQL median / P95 ms | Elasticsearch median / P95 ms | Speedup |
+|---|---:|---:|---:|
+| Exact title | 412.880 / 579.435 | 361.864 / 608.149 | 1.141× |
+| Partial title | 337.152 / 440.451 | 261.608 / 428.075 | 1.289× |
+| Misspelled title | 343.120 / 508.608 | 279.145 / 442.793 | 1.229× |
+| Exact SKU | 383.912 / 585.548 | 299.351 / 609.763 | 1.282× |
+| Category and price filters | 513.709 / 644.799 | 466.254 / 692.206 | 1.102× |
+| Store-specific product search | 329.629 / 509.253 | 285.618 / 484.106 | 1.154× |
+| Global product search | 349.779 / 441.679 | 264.536 / 462.145 | 1.322× |
+| Store-name search | 281.891 / 447.357 | 255.332 / 360.458 | 1.104× |
+
+Elasticsearch had lower median latency in all eight captured scenarios; the
+observed reductions were 9.24%–24.37%. All measured P95 values were below the
+2-second project target. Elasticsearch P95 was nevertheless higher than
+MySQL's in four scenarios (exact title, exact SKU, filters, and global
+product search). The measured gains are local sequential API results, not a
+production-load guarantee.
+
+Search quality was checked separately using default relevance ordering. Both
+engines found the exact-title and SKU fixtures and matched the category/price,
+store-specific, global-search, and store-name checks. MySQL `LIKE` returned no
+misspelled-title match while Elasticsearch fuzzy matching returned the
+expected product. Elasticsearch also returned more partial/exact-title hits;
+this is an algorithm difference, not by itself proof of higher quality.
+Both engines excluded the tested inactive product and preserved the verified
+store/tenant scope.
+
+See the
+[benchmark run instructions](../evidence/elasticsearch/06_performance_benchmarking/README.md),
+[comparison CSV](../evidence/elasticsearch/06_performance_benchmarking/04_performance_comparison.csv),
+[search-quality results](../evidence/elasticsearch/06_performance_benchmarking/05_search_quality_comparison.txt),
+and [summary](../evidence/elasticsearch/06_performance_benchmarking/06_benchmark_summary.md).
 
 ## Stop services
 
@@ -428,13 +555,6 @@ Checkpoint 2 product-indexing evidence is stored in:
 
 ## Implementation status
 
-Checkpoint 1: Elasticsearch and Kibana environment setup verified.
-
-Checkpoint 2: product mapping, Laravel bulk indexing and verification are
-implemented.
-
-Checkpoint 3: opt-in Elasticsearch shopper search with MySQL fallback,
-authoritative result validation and tenant/store isolation is implemented.
-Checkpoint 3.1: store indexing and global product/store discovery are
-implemented. Product/store synchronization, formal performance benchmarking
-and analytics dashboards remain future checkpoints.
+Checkpoints 1–6 are documented and have captured verification evidence in the
+linked directories. Measurements describe the recorded local run and should
+be repeated for a different dataset or deployment environment.

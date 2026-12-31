@@ -130,14 +130,30 @@ npm run build
 npm run test:demo
 ```
 
-The integrated frontend passed 30 automated tests
-and the separate demo behavior tests.
+The integrated frontend passed 31 automated tests and the production build.
+The separate demo behavior tests also pass.
 
 Backend manual tests are in backend/tests/manual/.
 Review their database target and test account configuration
 before execution. Some legacy tests target Lab explicitly.
 
 Demo mode is synthetic and is not evidence of live database behavior.
+
+## Elasticsearch and Kibana
+
+Elasticsearch provides opt-in product and store search; MySQL remains the
+authoritative transactional database. Local setup, mappings, safe indexing,
+synchronization and reconciliation behavior, Kibana dashboard import, and
+verification instructions are in the
+[Elasticsearch and Kibana guide](elasticsearch/README.md).
+
+The guide covers the existing `marketsphere-full-products` and
+`marketsphere-full-stores` indexes, two administrative catalog/tenant
+dashboards, and the reproducible API benchmark. The benchmark compares
+MySQL-configured and Elasticsearch-configured API processes; its actual
+measurements and limitations are documented in the
+[Checkpoint 6 summary](evidence/elasticsearch/06_performance_benchmarking/06_benchmark_summary.md).
+Do not treat the Elasticsearch/Kibana analytics filters as access controls.
 
 ## Full database performance
 
@@ -187,5 +203,6 @@ Their original measurements were taken in the respective team
 environments. Review and verify deployment prerequisites before
 running any database-changing script.
 
-Never commit .env files, credentials, Redis tokens, database
-dumps, vendor or node_modules.
+Never commit local `.env` files, credentials, Redis tokens, database dumps,
+`vendor`, or `node_modules`. Tracked environment templates and the
+credential-free frontend demo-mode toggle are not local credential files.
