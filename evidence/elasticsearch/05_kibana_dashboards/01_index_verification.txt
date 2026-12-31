@@ -1,0 +1,16 @@
+MarketSphere product index verification
+Kibana version: 8.17.0
+Elasticsearch index: marketsphere-full-products
+Document count: 60001
+Tracked total hits: 60001
+Mapping types for required fields:
+  id: unsigned_long
+  tenant_id: unsigned_long
+  store_id: unsigned_long
+  category: keyword
+  price: scaled_float
+  stock_qty: integer
+  is_active: boolean
+  created_at: date
+All listed fields are exposed as aggregatable Kibana data-view fields (verified by the data-view API).
+Read-only operations only; no mapping, index, or document changes were issued.

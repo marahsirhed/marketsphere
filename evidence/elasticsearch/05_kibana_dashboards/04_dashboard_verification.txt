@@ -1,0 +1,12 @@
+Kibana dashboard verification (API and live browser UI)
+Kibana version: 8.17.0
+Data view: MarketSphere Products (marketsphere-full-products), no default time field.
+Saved object inventory: 2 dashboards, 16 classic visualization objects, 1 index-pattern data view, 0 Lens objects.
+All 16 visualizations resolve to the MarketSphere Products data view.
+Dashboard 1: MarketSphere — Product Catalog Analytics | panels: 9 | URL: http://localhost:5601/app/dashboards#/view/marketsphere-product-catalog-analytics
+Dashboard 2: MarketSphere — Multi-Tenant Analytics | panels: 7 | URL: http://localhost:5601/app/dashboards#/view/marketsphere-multi-tenant-analytics
+The browser loaded both dashboards and rendered their KPI panels and charts from Elasticsearch.
+Observed catalog values: total 60,001; active 57,078; inactive 2,923; average price 37.594; stock 22,031,620; out-of-stock 4,726.
+Observed multi-tenant values: 180 tenants; 200 stores; 60,001 products.
+Chart panels render category, price distribution, top tenant/store, inventory, and tenant average price aggregations.
+Visualizations use Kibana classic visualization saved objects (not Lens). No unsupported or fabricated Lens objects were added.

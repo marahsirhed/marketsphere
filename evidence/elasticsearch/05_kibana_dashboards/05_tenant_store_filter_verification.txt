@@ -1,0 +1,8 @@
+Tenant and store interactive-filter verification
+Dashboard controls are native Kibana Options list controls, both bound to data view marketsphere-products.
+Unfiltered UI: Tenant ID=Any, Store ID=Any; Total Products=60,001; Unique Tenants=180; Unique Stores=200.
+Tenant control: UI displayed 180 options. Selecting tenant_id=1 changed Total Products to 2,619, Unique Tenants to 1, Unique Stores to 2.
+Store control: UI displayed 200 options. Selecting store_id=1 changed Total Products to 2,543, Unique Tenants to 1, Unique Stores to 1.
+Authoritative parity: Elasticsearch/MySQL tenant_id=1 count 2,619/2,619; store_id=1 count 2,543/2,543.
+Both controls were verified in the Kibana browser UI; filtered KPI values updated without modifying saved dashboard filters.
+Screenshots: screenshots/02_multi_tenant.png (unfiltered); filter state reset in the independent verification tab after testing.
