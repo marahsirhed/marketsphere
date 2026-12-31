@@ -1,0 +1,9 @@
+Elasticsearch failure handling
+
+- ELASTICSEARCH_SYNC_ENABLED=true by default; false disables direct synchronization and reconciliation document writes.
+- Individual and bulk synchronization failures are logged with non-sensitive operation and numeric document identifiers.
+- HTTP and connection failures do not reverse MySQL transactions or change API success responses.
+- Periodic reconciliation can repair missed updates.
+- Search availability and synchronization availability are separate: search has its existing ELASTICSEARCH_SEARCH_ENABLED flag.
+- Request timeout and connect timeout remain configurable.
+- Failure behavior was tested with a mocked HTTP 503 response; no live Elasticsearch outage was induced.

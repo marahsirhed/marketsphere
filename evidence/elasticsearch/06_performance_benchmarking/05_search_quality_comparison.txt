@@ -1,0 +1,95 @@
+﻿Search quality comparison - default ranking (sort omitted)
+Captured UTC: 2026-12-31T14:35:18Z
+Position is within the returned first page. Product identifiers are product IDs; store identifiers are store IDs.
+A blank expected position means the configured expected identifier was not in the returned page.
+
+B01 - Exact product title; engine used=MySQL; HTTP=200; total=4
+Query: Signature Silk Planter
+First five id:name results: 749:Signature Silk Planter; 23362:Signature Silk Planter; 27716:Signature Silk Planter; 59433:Signature Silk Planter
+Expected 59433 (Signature Silk Planter) found=True; position=4
+
+B01 - Exact product title; engine used=Elasticsearch; HTTP=200; total=7
+Query: Signature Silk Planter
+First five id:name results: 749:Signature Silk Planter; 23362:Signature Silk Planter; 27716:Signature Silk Planter; 59433:Signature Silk Planter; 1133:Signature Silk Planner
+Expected 59433 (Signature Silk Planter) found=True; position=4
+
+B02 - Partial product title; engine used=MySQL; HTTP=200; total=78
+Query: Silk Planter
+First five id:name results: 749:Signature Silk Planter; 1202:Travel Silk Planter; 1263:Eco Silk Planter; 1668:Limited Silk Planter; 2120:Eco Silk Planter
+Expected 749 (Signature Silk Planter) found=True; position=1
+
+B02 - Partial product title; engine used=Elasticsearch; HTTP=200; total=150
+Query: Silk Planter
+First five id:name results: 749:Signature Silk Planter; 1202:Travel Silk Planter; 1263:Eco Silk Planter; 1668:Limited Silk Planter; 2120:Eco Silk Planter
+Expected 749 (Signature Silk Planter) found=True; position=1
+
+B03 - Misspelled product title; engine used=MySQL; HTTP=200; total=0
+Query: Signatur Silk Planter
+First five id:name results: (none)
+Expected 59433 (Signature Silk Planter) found=False; position=
+
+B03 - Misspelled product title; engine used=Elasticsearch; HTTP=200; total=7
+Query: Signatur Silk Planter
+First five id:name results: 749:Signature Silk Planter; 23362:Signature Silk Planter; 27716:Signature Silk Planter; 59433:Signature Silk Planter; 1133:Signature Silk Planner
+Expected 59433 (Signature Silk Planter) found=True; position=4
+
+B04 - Exact SKU; engine used=MySQL; HTTP=200; total=1
+Query: SKU-190-00001
+First five id:name results: 59433:Signature Silk Planter
+Expected 59433 (Signature Silk Planter) found=True; position=1
+
+B04 - Exact SKU; engine used=Elasticsearch; HTTP=200; total=1
+Query: SKU-190-00001
+First five id:name results: 59433:Signature Silk Planter
+Expected 59433 (Signature Silk Planter) found=True; position=1
+
+B05 - Category and price filters; engine used=MySQL; HTTP=200; total=1
+Query: Signature Silk Planter
+Filters: category=Garden, min_price=20, max_price=21
+First five id:name results: 59433:Signature Silk Planter
+Expected 59433 (Signature Silk Planter) found=True; position=1
+
+B05 - Category and price filters; engine used=Elasticsearch; HTTP=200; total=1
+Query: Signature Silk Planter
+Filters: category=Garden, min_price=20, max_price=21
+First five id:name results: 59433:Signature Silk Planter
+Expected 59433 (Signature Silk Planter) found=True; position=1
+
+B06 - Store-specific product search; engine used=MySQL; HTTP=200; total=1
+Query: Silk Planter
+First five id:name results: 59433:Signature Silk Planter
+Expected 59433 (Signature Silk Planter) found=True; position=1
+Resolved store scope: store_id=190, tenant_id=10; expected=190/10
+
+B06 - Store-specific product search; engine used=Elasticsearch; HTTP=200; total=1
+Query: Silk Planter
+First five id:name results: 59433:Signature Silk Planter
+Expected 59433 (Signature Silk Planter) found=True; position=1
+Resolved store scope: store_id=190, tenant_id=10; expected=190/10
+
+B07 - Global marketplace product search; engine used=MySQL; HTTP=200; total=3837
+Query: Signature
+First five id:name results: 32:Signature Linen Candle; 58:Signature Oak Bracelet; 81:Signature Steel Cookbook; 84:Signature Ceramic Abaya; 105:Signature Leather Dates
+Expected 32 (Signature Linen Candle) found=True; position=1
+
+B07 - Global marketplace product search; engine used=Elasticsearch; HTTP=200; total=3837
+Query: Signature
+First five id:name results: 32:Signature Linen Candle; 58:Signature Oak Bracelet; 81:Signature Steel Cookbook; 84:Signature Ceramic Abaya; 105:Signature Leather Dates
+Expected 32 (Signature Linen Candle) found=True; position=1
+
+B08 - Store-name search; engine used=MySQL; HTTP=200; total=2
+Query: Abbott-Munoz
+First five id:name results: 10:Abbott-Munoz Outlet; 190:Abbott-Munoz Kids
+Expected 190 (Abbott-Munoz Kids) found=True; position=2
+
+B08 - Store-name search; engine used=Elasticsearch; HTTP=200; total=2
+Query: Abbott-Munoz
+First five id:name results: 10:Abbott-Munoz Outlet; 190:Abbott-Munoz Kids
+Expected 190 (Abbott-Munoz Kids) found=True; position=2
+
+Inactive product exclusion check (exact inactive SKU)
+MySQL: engine used=MySQL; HTTP=200; total=0; inactive id 47 returned=False
+Elasticsearch: engine used=Elasticsearch; HTTP=200; total=0; inactive id 47 returned=False
+
+Interpretation: MySQL LIKE search does not implement fuzzy matching; Elasticsearch fuzziness can legitimately change hit counts and order.
+Store-specific scope is resolved by the route slug and constrained by tenant_id/store_id in the Elasticsearch query and MySQL hydration. The live response reports the resolved store and tenant; automated feature tests cover forged scope parameters.

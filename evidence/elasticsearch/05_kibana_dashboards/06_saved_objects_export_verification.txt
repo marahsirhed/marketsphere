@@ -1,0 +1,9 @@
+Kibana 8.17.0 saved-object export verification
+Export source: POST /api/saved_objects/_export (includeReferencesDeep=true)
+Root objects: marketsphere-product-catalog-analytics, marketsphere-multi-tenant-analytics
+Export file: C:\Users\Msys\Desktop\marketsphere\elasticsearch\kibana\marketsphere-dashboards.ndjson
+Total exported objects: 19
+Object types: dashboard=2, visualization=16, index-pattern=1
+Dashboard titles: MarketSphere — Product Catalog Analytics; MarketSphere — Multi-Tenant Analytics
+Verification: PASS; both dashboard roots and all referenced visualizations/data view are present.
+Import: Kibana > Stack Management > Saved Objects > Import; select this NDJSON; enable overwrite only when intentionally replacing these saved objects.

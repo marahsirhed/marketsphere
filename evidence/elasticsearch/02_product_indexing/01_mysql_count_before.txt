@@ -1,0 +1,5 @@
+﻿database=shopdb_full
+query=SELECT COUNT(*) FROM products
+products_count_before=60001
+source=live Laravel DB connection; confirmed by importer preflight output
+prior empty-credential connection failures occurred before backend/.env and PHP 8.3 runtime were made available

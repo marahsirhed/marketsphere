@@ -1,0 +1,19 @@
+Scheduler configuration
+
+AppServiceProvider registers:
+marketsphere:search-reconcile --batch-size=500
+everyFifteenMinutes()
+withoutOverlapping(900)
+
+Verified with:
+php artisan schedule:list
+
+Scheduled output:
+*/15 * * * * php artisan marketsphere:search-reconcile --batch-size=500
+
+Runtime cache store: redis.
+Real Redis lock verification: acquire=yes, concurrent acquisition rejected=yes, release=yes, reacquisition after release=yes.
+Command-level Redis lock TTL: 900 seconds. Scheduler overlap lock expiry: 30 minutes.
+Observed production dry-run: 5.96 seconds. Isolated live reconciliation: 0.26 seconds and 0.30 seconds.
+The 900-second command lock exceeds measured execution times by a wide margin; full production reconciliation writes were intentionally not run, so worst-case full-volume duration remains unmeasured.
+The scheduler only runs while schedule:work or a system cron task is active.

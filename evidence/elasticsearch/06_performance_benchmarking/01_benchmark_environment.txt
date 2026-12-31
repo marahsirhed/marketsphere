@@ -1,0 +1,22 @@
+﻿MarketSphere Checkpoint 6 benchmark environment
+Captured UTC: 2026-12-31T14:31:21Z
+Repository branch: marah/elasticsearch-kibana
+PHP: 8.3.38
+Laravel API health: available; MySQL and Redis connected
+MySQL database: shopdb_full
+MySQL products: total=60001, active=57078, inactive=2923, distinct tenants=180, distinct stores=200
+MySQL tenant rows: 180; store rows: 200
+Elasticsearch version: 8.17.0
+Elasticsearch product index: marketsphere-full-products; documents=60001, active=57078, inactive=2923
+Elasticsearch tenant/store cardinality aggregations (approximate): tenants=180, stores=200
+MySQL/Elasticsearch count parity (product total, active, inactive): True
+MySQL distinct tenant/store counts above are exact database counts; Elasticsearch cardinality values are approximate.
+Product fixture: id=59433, tenant_id=10, store_id=190, sku=SKU-190-00001, title=Signature Silk Planter, category=Garden, price=20.39, active=1
+Store fixture: id=190, tenant_id=10, name=Abbott-Munoz Kids, slug=abbott-munoz-kids-190
+Inactive fixture: id=47, tenant_id=1, store_id=1, sku=SKU-001-00047, active=0
+Product mapping field types: {"category":"keyword","created_at":"date","id":"unsigned_long","is_active":"boolean","price":"scaled_float","sku":"keyword","stock_qty":"integer","store_id":"unsigned_long","tenant_id":"unsigned_long","title":"text"}
+Scheduler: operator confirmation required; active PHP artisan schedule:run/schedule:work process check passed.
+Benchmark requests: sequential, one client, no concurrent load; per-request timeout 30 seconds.
+Warm-ups per scenario and engine: 5; measured requests per scenario and engine: 30.
+Environment variables changed only in the benchmark parent and temporary PHP server processes; PHP variables_order=EGPCS was process-only for isolated temporary logs; backend .env was not modified.
+No credentials are included in this evidence.

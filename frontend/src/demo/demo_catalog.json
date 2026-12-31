@@ -1,0 +1,456 @@
+{
+  "anchor_at": "2026-12-19 12:00:00",
+  "stores": [
+    {
+      "id": 1,
+      "tenant_id": 1,
+      "name": "Studio North",
+      "slug": "studio-north",
+      "description": "Thoughtful objects for a calmer working day.",
+      "currency": "ILS",
+      "theme_color": "#176b5b",
+      "status": "active"
+    },
+    {
+      "id": 2,
+      "tenant_id": 2,
+      "name": "Field & Form",
+      "slug": "field-and-form",
+      "description": "Everyday essentials made for getting outside.",
+      "currency": "ILS",
+      "theme_color": "#b77842",
+      "status": "active"
+    },
+    {
+      "id": 3,
+      "tenant_id": 3,
+      "name": "Sonic Lab",
+      "slug": "sonic-lab",
+      "description": "Good sound, considered design, wherever you listen.",
+      "currency": "ILS",
+      "theme_color": "#5e5b9d",
+      "status": "active"
+    }
+  ],
+  "categories": [
+    {
+      "id": 1,
+      "store_id": 1,
+      "name": "Workspace",
+      "slug": "workspace"
+    },
+    {
+      "id": 2,
+      "store_id": 1,
+      "name": "Accessories",
+      "slug": "accessories"
+    },
+    {
+      "id": 3,
+      "store_id": 2,
+      "name": "Equipment",
+      "slug": "equipment"
+    },
+    {
+      "id": 4,
+      "store_id": 2,
+      "name": "Essentials",
+      "slug": "essentials"
+    },
+    {
+      "id": 5,
+      "store_id": 3,
+      "name": "Headphones & Accessories",
+      "slug": "headphones-accessories"
+    },
+    {
+      "id": 6,
+      "store_id": 3,
+      "name": "Speakers",
+      "slug": "speakers"
+    }
+  ],
+  "products": [
+    {
+      "id": 1,
+      "store_id": 1,
+      "category_id": 1,
+      "sku": "SN-LAMP-01",
+      "name": "Arc Task Lamp",
+      "description": "A warm, focused light with a sculptural curved arm.",
+      "price": "249.00",
+      "stock": 18,
+      "active": true,
+      "image_key": "lamp",
+      "version": 1
+    },
+    {
+      "id": 2,
+      "store_id": 1,
+      "category_id": 1,
+      "sku": "SN-CHAIR-01",
+      "name": "Form Lounge Chair",
+      "description": "An inviting seat with a generous silhouette and soft woven finish.",
+      "price": "1290.00",
+      "stock": 8,
+      "active": true,
+      "image_key": "chair",
+      "version": 1
+    },
+    {
+      "id": 3,
+      "store_id": 1,
+      "category_id": 2,
+      "sku": "SN-KEYS-01",
+      "name": "Slate Mechanical Keyboard",
+      "description": "Compact keys, a quiet tactile feel, and a clean desk profile.",
+      "price": "399.00",
+      "stock": 24,
+      "active": true,
+      "image_key": "keyboard",
+      "version": 1
+    },
+    {
+      "id": 4,
+      "store_id": 1,
+      "category_id": 2,
+      "sku": "SN-BAG-01",
+      "name": "Everyday Work Bag",
+      "description": "Room for your laptop, daily essentials, and one more idea.",
+      "price": "329.00",
+      "stock": 16,
+      "active": true,
+      "image_key": "bag",
+      "version": 1
+    },
+    {
+      "id": 5,
+      "store_id": 1,
+      "category_id": 2,
+      "sku": "SN-AUDIO-01",
+      "name": "Focus Headphones",
+      "description": "Comfortable over-ear listening for music and focused work.",
+      "price": "549.00",
+      "stock": 22,
+      "active": true,
+      "image_key": "headphones",
+      "version": 1
+    },
+    {
+      "id": 6,
+      "store_id": 1,
+      "category_id": 2,
+      "sku": "SN-BOTTLE-01",
+      "name": "Loop Desk Bottle",
+      "description": "A simple reusable bottle with an easy-carry loop.",
+      "price": "99.00",
+      "stock": 40,
+      "active": true,
+      "image_key": "bottle",
+      "version": 1
+    },
+    {
+      "id": 7,
+      "store_id": 2,
+      "category_id": 3,
+      "sku": "FF-BAG-01",
+      "name": "Trail Daypack",
+      "description": "A compact daypack for a morning trail or a long city walk.",
+      "price": "349.00",
+      "stock": 25,
+      "active": true,
+      "image_key": "bag",
+      "version": 1
+    },
+    {
+      "id": 8,
+      "store_id": 2,
+      "category_id": 4,
+      "sku": "FF-BOTTLE-01",
+      "name": "Ridge Bottle",
+      "description": "A sturdy everyday water bottle with a comfortable carry top.",
+      "price": "129.00",
+      "stock": 60,
+      "active": true,
+      "image_key": "bottle",
+      "version": 1
+    },
+    {
+      "id": 9,
+      "store_id": 2,
+      "category_id": 3,
+      "sku": "FF-SHOES-01",
+      "name": "Summit Sneakers",
+      "description": "A supportive low-top silhouette for your everyday adventures.",
+      "price": "429.00",
+      "stock": 32,
+      "active": true,
+      "image_key": "shoes",
+      "version": 1
+    },
+    {
+      "id": 10,
+      "store_id": 2,
+      "category_id": 3,
+      "sku": "FF-CAMERA-01",
+      "name": "Pocket Camera",
+      "description": "A compact companion for collecting the moments along the way.",
+      "price": "899.00",
+      "stock": 10,
+      "active": true,
+      "image_key": "camera",
+      "version": 1
+    },
+    {
+      "id": 11,
+      "store_id": 2,
+      "category_id": 4,
+      "sku": "FF-WATCH-01",
+      "name": "Field Watch",
+      "description": "A legible dial and soft strap for an unhurried day outside.",
+      "price": "289.00",
+      "stock": 20,
+      "active": true,
+      "image_key": "watch",
+      "version": 1
+    },
+    {
+      "id": 12,
+      "store_id": 2,
+      "category_id": 4,
+      "sku": "FF-SPEAKER-01",
+      "name": "Camp Speaker",
+      "description": "Portable sound for a shared playlist at the end of the day.",
+      "price": "229.00",
+      "stock": 28,
+      "active": true,
+      "image_key": "speaker",
+      "version": 1
+    },
+    {
+      "id": 13,
+      "store_id": 3,
+      "category_id": 5,
+      "sku": "SL-HEAD-01",
+      "name": "Studio Wireless Headphones",
+      "description": "Soft ear cushions and a considered, full-size listening design.",
+      "price": "649.00",
+      "stock": 20,
+      "active": true,
+      "image_key": "headphones",
+      "version": 1
+    },
+    {
+      "id": 14,
+      "store_id": 3,
+      "category_id": 6,
+      "sku": "SL-SPEAK-01",
+      "name": "Orbit Speaker",
+      "description": "A rounded tabletop speaker that feels at home in any room.",
+      "price": "389.00",
+      "stock": 18,
+      "active": true,
+      "image_key": "speaker",
+      "version": 1
+    },
+    {
+      "id": 15,
+      "store_id": 3,
+      "category_id": 5,
+      "sku": "SL-HEAD-02",
+      "name": "Monitor Headphones",
+      "description": "A comfortable listening companion for playlists and creative sessions.",
+      "price": "459.00",
+      "stock": 30,
+      "active": true,
+      "image_key": "headphones",
+      "version": 1
+    },
+    {
+      "id": 16,
+      "store_id": 3,
+      "category_id": 6,
+      "sku": "SL-SPEAK-02",
+      "name": "Pocket Speaker",
+      "description": "Small enough to take along, simple enough to use every day.",
+      "price": "179.00",
+      "stock": 36,
+      "active": true,
+      "image_key": "speaker",
+      "version": 1
+    },
+    {
+      "id": 17,
+      "store_id": 3,
+      "category_id": 6,
+      "sku": "SL-SPEAK-03",
+      "name": "Reference Speaker",
+      "description": "A larger desktop speaker with a balanced, understated design.",
+      "price": "799.00",
+      "stock": 12,
+      "active": true,
+      "image_key": "speaker",
+      "version": 1
+    },
+    {
+      "id": 18,
+      "store_id": 3,
+      "category_id": 5,
+      "sku": "SL-POUCH-01",
+      "name": "Travel Audio Pouch",
+      "description": "Keep your cables and small listening essentials together.",
+      "price": "79.00",
+      "stock": 50,
+      "active": true,
+      "image_key": "bag",
+      "version": 1
+    }
+  ],
+  "users": [
+    {
+      "id": 1,
+      "name": "Demo Customer",
+      "email": "customer@marketsphere.test",
+      "role": "customer",
+      "store_id": null
+    },
+    {
+      "id": 2,
+      "name": "Studio North Merchant",
+      "email": "merchant@marketsphere.test",
+      "role": "merchant",
+      "store_id": 1
+    },
+    {
+      "id": 3,
+      "name": "Field & Form Merchant",
+      "email": "merchant2@marketsphere.test",
+      "role": "merchant",
+      "store_id": 2
+    },
+    {
+      "id": 4,
+      "name": "Operations Admin",
+      "email": "admin@marketsphere.test",
+      "role": "admin",
+      "store_id": null
+    },
+    {
+      "id": 5,
+      "name": "Sonic Lab Merchant",
+      "email": "merchant3@marketsphere.test",
+      "role": "merchant",
+      "store_id": 3
+    }
+  ],
+  "sample_orders": [
+    {
+      "id": 1,
+      "store_id": 1,
+      "customer_id": 1,
+      "product_id": 1,
+      "quantity": 1,
+      "status": "pending",
+      "days_ago": 0
+    },
+    {
+      "id": 2,
+      "store_id": 1,
+      "customer_id": 1,
+      "product_id": 3,
+      "quantity": 1,
+      "status": "processing",
+      "days_ago": 1
+    },
+    {
+      "id": 3,
+      "store_id": 2,
+      "customer_id": 1,
+      "product_id": 7,
+      "quantity": 1,
+      "status": "shipped",
+      "days_ago": 3
+    },
+    {
+      "id": 4,
+      "store_id": 3,
+      "customer_id": 1,
+      "product_id": 13,
+      "quantity": 1,
+      "status": "paid",
+      "days_ago": 2
+    },
+    {
+      "id": 5,
+      "store_id": 1,
+      "customer_id": 1,
+      "product_id": 6,
+      "quantity": 2,
+      "status": "shipped",
+      "days_ago": 5
+    },
+    {
+      "id": 6,
+      "store_id": 2,
+      "customer_id": 1,
+      "product_id": 8,
+      "quantity": 2,
+      "status": "paid",
+      "days_ago": 4
+    },
+    {
+      "id": 7,
+      "store_id": 3,
+      "customer_id": 1,
+      "product_id": 16,
+      "quantity": 1,
+      "status": "shipped",
+      "days_ago": 7
+    },
+    {
+      "id": 8,
+      "store_id": 1,
+      "customer_id": 1,
+      "product_id": 4,
+      "quantity": 1,
+      "status": "shipped",
+      "days_ago": 8
+    },
+    {
+      "id": 9,
+      "store_id": 2,
+      "customer_id": 1,
+      "product_id": 11,
+      "quantity": 1,
+      "status": "pending",
+      "days_ago": 1
+    },
+    {
+      "id": 10,
+      "store_id": 3,
+      "customer_id": 1,
+      "product_id": 18,
+      "quantity": 2,
+      "status": "processing",
+      "days_ago": 3
+    },
+    {
+      "id": 11,
+      "store_id": 1,
+      "customer_id": 1,
+      "product_id": 5,
+      "quantity": 1,
+      "status": "cancelled",
+      "days_ago": 10
+    },
+    {
+      "id": 12,
+      "store_id": 2,
+      "customer_id": 1,
+      "product_id": 12,
+      "quantity": 1,
+      "status": "shipped",
+      "days_ago": 12
+    }
+  ]
+}

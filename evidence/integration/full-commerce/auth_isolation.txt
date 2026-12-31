@@ -1,0 +1,5 @@
+No token: 401 Unauthenticated
+Shopper accessing merchant API: 403
+Merchant accessing own store: 200 {'id': 2, 'name': 'Doyle Ltd Shop', 'slug': 'doyle-ltd-shop-2', 'currency': 'JOD'}
+Override store ID attempt: {'id': 2, 'name': 'Doyle Ltd Shop', 'slug': 'doyle-ltd-shop-2', 'currency': 'JOD'}
+AUTHORIZATION TESTS: PASS

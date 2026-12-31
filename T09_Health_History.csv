@@ -1,0 +1,13 @@
+time,qps,tps,errors,p95,running,connections,max_connections,waits,longest,disk,host_disk,lag,top
+2026-12-30T23:58:58,1.595,0.0,0.0,436.516,2,4,300,0,0,5.07,94.74,,No matching shopdb_full activity in this interval
+2026-12-30T23:59:03,1.592,0.0,0.0,1.318,2,4,300,0,0,5.07,94.74,,No matching shopdb_full activity in this interval
+2026-12-30T23:59:08,1.591,0.0,0.0,1.585,2,4,300,0,0,5.07,94.74,,No matching shopdb_full activity in this interval
+2026-12-30T23:59:13,1.567,0.0,0.0,9.12,2,4,300,0,0,5.07,94.74,,No matching shopdb_full activity in this interval
+2026-12-30T23:59:18,1.589,0.0,0.0,66.069,2,4,300,0,0,5.07,94.74,,No matching shopdb_full activity in this interval
+2026-12-30T23:59:23,1.585,0.0,0.0,2.884,2,4,300,0,0,5.07,94.74,,No matching shopdb_full activity in this interval
+2026-12-30T23:59:28,1.59,0.0,0.0,14.454,2,4,300,0,0,5.07,94.74,,No matching shopdb_full activity in this interval
+2026-12-30T23:59:33,1.593,0.0,0.0,7.943,2,4,300,0,0,5.07,94.74,,No matching shopdb_full activity in this interval
+2026-12-30T23:59:38,1.587,0.0,0.0,2.63,2,4,300,0,0,5.07,94.74,,No matching shopdb_full activity in this interval
+2026-12-30T23:59:43,1.578,0.0,0.0,13.804,2,4,300,0,0,5.07,94.74,,No matching shopdb_full activity in this interval
+2026-12-30T23:59:48,1.587,0.0,0.0,13.183,2,4,300,0,0,5.07,94.74,,No matching shopdb_full activity in this interval
+2026-12-30T23:59:53,1.589,0.0,0.0,1.66,2,4,300,0,0,5.07,94.74,,No matching shopdb_full activity in this interval

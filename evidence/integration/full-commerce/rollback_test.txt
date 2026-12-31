@@ -1,0 +1,7 @@
+Checkout rejected: 409
+Product A stock preserved: 10/10 PASS
+Product B stock preserved: 1/1 PASS
+No incomplete order: PASS
+Cart preserved: PASS
+Test products archived: PASS
+ROLLBACK TEST: PASS

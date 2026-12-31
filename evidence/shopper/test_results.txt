@@ -1,0 +1,31 @@
+MarketSphere - Waad Shopper Backend
+
+Database: shopdb, Scale 0.2
+
+Catalog and search: PASS
+Filtering and pagination: PASS
+Redis shopping cart: PASS
+Store and shopper isolation: PASS
+Checkout: PASS
+Rollback: PASS
+Idempotency: PASS
+Order history: PASS
+
+Concurrent Checkout:
+Initial stock: 100
+Concurrent requests: 4
+Units per request: 30
+Peak lock waiters: 4
+Accepted: 3
+Rejected: 1
+Remaining stock: 10
+No overselling: PASS
+
+Postman:
+Passed assertions: 35
+Failed: 0
+Errors: 0
+Duration: 3.830 seconds
+Average response: 78 ms
+
+Full-scale integration testing is pending.

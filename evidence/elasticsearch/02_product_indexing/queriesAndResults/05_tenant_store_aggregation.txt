@@ -1,0 +1,1575 @@
+MarketSphere | Checkpoint 2 | Product indexing
+
+QUERY / COMMAND
+GET /marketsphere-full-products/_search
+{
+  "size": 0,
+  "aggs": {
+    "tenants": {
+      "terms": {
+        "field": "tenant_id",
+        "size": 200
+      }
+    },
+    "stores": {
+      "terms": {
+        "field": "store_id",
+        "size": 250
+      }
+    }
+  }
+}
+
+REPORTED RESULT
+{
+  "took": 13,
+  "timed_out": false,
+  "_shards": {
+    "total": 1,
+    "successful": 1,
+    "skipped": 0,
+    "failed": 0
+  },
+  "hits": {
+    "total": {
+      "value": 10000,
+      "relation": "gte"
+    },
+    "max_score": null,
+    "hits": []
+  },
+  "aggregations": {
+    "tenants": {
+      "doc_count_error_upper_bound": 0,
+      "sum_other_doc_count": 0,
+      "buckets": [
+        {
+          "key": 1,
+          "doc_count": 2619
+        },
+        {
+          "key": 2,
+          "doc_count": 1604
+        },
+        {
+          "key": 3,
+          "doc_count": 1584
+        },
+        {
+          "key": 4,
+          "doc_count": 1416
+        },
+        {
+          "key": 5,
+          "doc_count": 1163
+        },
+        {
+          "key": 6,
+          "doc_count": 1119
+        },
+        {
+          "key": 7,
+          "doc_count": 1052
+        },
+        {
+          "key": 8,
+          "doc_count": 1008
+        },
+        {
+          "key": 9,
+          "doc_count": 986
+        },
+        {
+          "key": 10,
+          "doc_count": 950
+        },
+        {
+          "key": 11,
+          "doc_count": 915
+        },
+        {
+          "key": 12,
+          "doc_count": 890
+        },
+        {
+          "key": 13,
+          "doc_count": 889
+        },
+        {
+          "key": 14,
+          "doc_count": 815
+        },
+        {
+          "key": 15,
+          "doc_count": 769
+        },
+        {
+          "key": 16,
+          "doc_count": 765
+        },
+        {
+          "key": 17,
+          "doc_count": 717
+        },
+        {
+          "key": 18,
+          "doc_count": 661
+        },
+        {
+          "key": 19,
+          "doc_count": 651
+        },
+        {
+          "key": 20,
+          "doc_count": 635
+        },
+        {
+          "key": 21,
+          "doc_count": 580
+        },
+        {
+          "key": 22,
+          "doc_count": 539
+        },
+        {
+          "key": 23,
+          "doc_count": 532
+        },
+        {
+          "key": 24,
+          "doc_count": 519
+        },
+        {
+          "key": 25,
+          "doc_count": 514
+        },
+        {
+          "key": 26,
+          "doc_count": 491
+        },
+        {
+          "key": 27,
+          "doc_count": 490
+        },
+        {
+          "key": 28,
+          "doc_count": 487
+        },
+        {
+          "key": 29,
+          "doc_count": 481
+        },
+        {
+          "key": 30,
+          "doc_count": 474
+        },
+        {
+          "key": 31,
+          "doc_count": 473
+        },
+        {
+          "key": 32,
+          "doc_count": 473
+        },
+        {
+          "key": 33,
+          "doc_count": 472
+        },
+        {
+          "key": 34,
+          "doc_count": 454
+        },
+        {
+          "key": 35,
+          "doc_count": 448
+        },
+        {
+          "key": 36,
+          "doc_count": 437
+        },
+        {
+          "key": 37,
+          "doc_count": 434
+        },
+        {
+          "key": 38,
+          "doc_count": 432
+        },
+        {
+          "key": 39,
+          "doc_count": 422
+        },
+        {
+          "key": 40,
+          "doc_count": 414
+        },
+        {
+          "key": 41,
+          "doc_count": 410
+        },
+        {
+          "key": 42,
+          "doc_count": 405
+        },
+        {
+          "key": 43,
+          "doc_count": 399
+        },
+        {
+          "key": 44,
+          "doc_count": 397
+        },
+        {
+          "key": 45,
+          "doc_count": 394
+        },
+        {
+          "key": 46,
+          "doc_count": 393
+        },
+        {
+          "key": 47,
+          "doc_count": 391
+        },
+        {
+          "key": 48,
+          "doc_count": 387
+        },
+        {
+          "key": 49,
+          "doc_count": 377
+        },
+        {
+          "key": 50,
+          "doc_count": 363
+        },
+        {
+          "key": 51,
+          "doc_count": 359
+        },
+        {
+          "key": 52,
+          "doc_count": 348
+        },
+        {
+          "key": 53,
+          "doc_count": 345
+        },
+        {
+          "key": 54,
+          "doc_count": 343
+        },
+        {
+          "key": 55,
+          "doc_count": 339
+        },
+        {
+          "key": 56,
+          "doc_count": 335
+        },
+        {
+          "key": 57,
+          "doc_count": 332
+        },
+        {
+          "key": 58,
+          "doc_count": 332
+        },
+        {
+          "key": 59,
+          "doc_count": 329
+        },
+        {
+          "key": 60,
+          "doc_count": 328
+        },
+        {
+          "key": 61,
+          "doc_count": 327
+        },
+        {
+          "key": 62,
+          "doc_count": 323
+        },
+        {
+          "key": 63,
+          "doc_count": 322
+        },
+        {
+          "key": 64,
+          "doc_count": 319
+        },
+        {
+          "key": 65,
+          "doc_count": 314
+        },
+        {
+          "key": 66,
+          "doc_count": 310
+        },
+        {
+          "key": 67,
+          "doc_count": 309
+        },
+        {
+          "key": 68,
+          "doc_count": 307
+        },
+        {
+          "key": 69,
+          "doc_count": 295
+        },
+        {
+          "key": 70,
+          "doc_count": 293
+        },
+        {
+          "key": 71,
+          "doc_count": 288
+        },
+        {
+          "key": 72,
+          "doc_count": 288
+        },
+        {
+          "key": 73,
+          "doc_count": 283
+        },
+        {
+          "key": 74,
+          "doc_count": 275
+        },
+        {
+          "key": 75,
+          "doc_count": 274
+        },
+        {
+          "key": 76,
+          "doc_count": 274
+        },
+        {
+          "key": 77,
+          "doc_count": 272
+        },
+        {
+          "key": 78,
+          "doc_count": 271
+        },
+        {
+          "key": 79,
+          "doc_count": 271
+        },
+        {
+          "key": 80,
+          "doc_count": 271
+        },
+        {
+          "key": 81,
+          "doc_count": 262
+        },
+        {
+          "key": 82,
+          "doc_count": 261
+        },
+        {
+          "key": 83,
+          "doc_count": 260
+        },
+        {
+          "key": 84,
+          "doc_count": 257
+        },
+        {
+          "key": 85,
+          "doc_count": 257
+        },
+        {
+          "key": 86,
+          "doc_count": 257
+        },
+        {
+          "key": 87,
+          "doc_count": 256
+        },
+        {
+          "key": 88,
+          "doc_count": 253
+        },
+        {
+          "key": 89,
+          "doc_count": 250
+        },
+        {
+          "key": 90,
+          "doc_count": 250
+        },
+        {
+          "key": 91,
+          "doc_count": 247
+        },
+        {
+          "key": 92,
+          "doc_count": 237
+        },
+        {
+          "key": 93,
+          "doc_count": 236
+        },
+        {
+          "key": 94,
+          "doc_count": 236
+        },
+        {
+          "key": 95,
+          "doc_count": 227
+        },
+        {
+          "key": 96,
+          "doc_count": 225
+        },
+        {
+          "key": 97,
+          "doc_count": 221
+        },
+        {
+          "key": 98,
+          "doc_count": 219
+        },
+        {
+          "key": 99,
+          "doc_count": 214
+        },
+        {
+          "key": 100,
+          "doc_count": 213
+        },
+        {
+          "key": 101,
+          "doc_count": 212
+        },
+        {
+          "key": 102,
+          "doc_count": 207
+        },
+        {
+          "key": 103,
+          "doc_count": 204
+        },
+        {
+          "key": 104,
+          "doc_count": 201
+        },
+        {
+          "key": 105,
+          "doc_count": 200
+        },
+        {
+          "key": 106,
+          "doc_count": 196
+        },
+        {
+          "key": 107,
+          "doc_count": 194
+        },
+        {
+          "key": 108,
+          "doc_count": 193
+        },
+        {
+          "key": 109,
+          "doc_count": 193
+        },
+        {
+          "key": 110,
+          "doc_count": 192
+        },
+        {
+          "key": 111,
+          "doc_count": 189
+        },
+        {
+          "key": 112,
+          "doc_count": 188
+        },
+        {
+          "key": 113,
+          "doc_count": 187
+        },
+        {
+          "key": 114,
+          "doc_count": 185
+        },
+        {
+          "key": 115,
+          "doc_count": 182
+        },
+        {
+          "key": 116,
+          "doc_count": 179
+        },
+        {
+          "key": 117,
+          "doc_count": 174
+        },
+        {
+          "key": 118,
+          "doc_count": 168
+        },
+        {
+          "key": 119,
+          "doc_count": 167
+        },
+        {
+          "key": 120,
+          "doc_count": 167
+        },
+        {
+          "key": 121,
+          "doc_count": 165
+        },
+        {
+          "key": 122,
+          "doc_count": 164
+        },
+        {
+          "key": 123,
+          "doc_count": 162
+        },
+        {
+          "key": 124,
+          "doc_count": 162
+        },
+        {
+          "key": 125,
+          "doc_count": 161
+        },
+        {
+          "key": 126,
+          "doc_count": 160
+        },
+        {
+          "key": 127,
+          "doc_count": 158
+        },
+        {
+          "key": 128,
+          "doc_count": 158
+        },
+        {
+          "key": 129,
+          "doc_count": 158
+        },
+        {
+          "key": 130,
+          "doc_count": 157
+        },
+        {
+          "key": 131,
+          "doc_count": 156
+        },
+        {
+          "key": 132,
+          "doc_count": 154
+        },
+        {
+          "key": 133,
+          "doc_count": 154
+        },
+        {
+          "key": 134,
+          "doc_count": 153
+        },
+        {
+          "key": 135,
+          "doc_count": 152
+        },
+        {
+          "key": 136,
+          "doc_count": 151
+        },
+        {
+          "key": 137,
+          "doc_count": 151
+        },
+        {
+          "key": 138,
+          "doc_count": 148
+        },
+        {
+          "key": 139,
+          "doc_count": 147
+        },
+        {
+          "key": 140,
+          "doc_count": 146
+        },
+        {
+          "key": 141,
+          "doc_count": 146
+        },
+        {
+          "key": 142,
+          "doc_count": 144
+        },
+        {
+          "key": 143,
+          "doc_count": 142
+        },
+        {
+          "key": 144,
+          "doc_count": 140
+        },
+        {
+          "key": 145,
+          "doc_count": 138
+        },
+        {
+          "key": 146,
+          "doc_count": 130
+        },
+        {
+          "key": 147,
+          "doc_count": 128
+        },
+        {
+          "key": 148,
+          "doc_count": 125
+        },
+        {
+          "key": 149,
+          "doc_count": 125
+        },
+        {
+          "key": 150,
+          "doc_count": 123
+        },
+        {
+          "key": 151,
+          "doc_count": 123
+        },
+        {
+          "key": 152,
+          "doc_count": 122
+        },
+        {
+          "key": 153,
+          "doc_count": 120
+        },
+        {
+          "key": 154,
+          "doc_count": 116
+        },
+        {
+          "key": 155,
+          "doc_count": 107
+        },
+        {
+          "key": 156,
+          "doc_count": 107
+        },
+        {
+          "key": 157,
+          "doc_count": 106
+        },
+        {
+          "key": 158,
+          "doc_count": 106
+        },
+        {
+          "key": 159,
+          "doc_count": 104
+        },
+        {
+          "key": 160,
+          "doc_count": 103
+        },
+        {
+          "key": 161,
+          "doc_count": 103
+        },
+        {
+          "key": 162,
+          "doc_count": 102
+        },
+        {
+          "key": 163,
+          "doc_count": 99
+        },
+        {
+          "key": 164,
+          "doc_count": 99
+        },
+        {
+          "key": 165,
+          "doc_count": 98
+        },
+        {
+          "key": 166,
+          "doc_count": 97
+        },
+        {
+          "key": 167,
+          "doc_count": 97
+        },
+        {
+          "key": 168,
+          "doc_count": 96
+        },
+        {
+          "key": 169,
+          "doc_count": 95
+        },
+        {
+          "key": 170,
+          "doc_count": 94
+        },
+        {
+          "key": 171,
+          "doc_count": 93
+        },
+        {
+          "key": 172,
+          "doc_count": 91
+        },
+        {
+          "key": 173,
+          "doc_count": 91
+        },
+        {
+          "key": 174,
+          "doc_count": 89
+        },
+        {
+          "key": 175,
+          "doc_count": 89
+        },
+        {
+          "key": 176,
+          "doc_count": 88
+        },
+        {
+          "key": 177,
+          "doc_count": 87
+        },
+        {
+          "key": 178,
+          "doc_count": 82
+        },
+        {
+          "key": 179,
+          "doc_count": 80
+        },
+        {
+          "key": 180,
+          "doc_count": 77
+        }
+      ]
+    },
+    "stores": {
+      "doc_count_error_upper_bound": 0,
+      "sum_other_doc_count": 0,
+      "buckets": [
+        {
+          "key": 1,
+          "doc_count": 2543
+        },
+        {
+          "key": 2,
+          "doc_count": 1528
+        },
+        {
+          "key": 3,
+          "doc_count": 1510
+        },
+        {
+          "key": 4,
+          "doc_count": 1342
+        },
+        {
+          "key": 5,
+          "doc_count": 1092
+        },
+        {
+          "key": 6,
+          "doc_count": 1049
+        },
+        {
+          "key": 7,
+          "doc_count": 983
+        },
+        {
+          "key": 8,
+          "doc_count": 940
+        },
+        {
+          "key": 9,
+          "doc_count": 921
+        },
+        {
+          "key": 10,
+          "doc_count": 886
+        },
+        {
+          "key": 11,
+          "doc_count": 854
+        },
+        {
+          "key": 12,
+          "doc_count": 830
+        },
+        {
+          "key": 13,
+          "doc_count": 829
+        },
+        {
+          "key": 14,
+          "doc_count": 756
+        },
+        {
+          "key": 15,
+          "doc_count": 720
+        },
+        {
+          "key": 16,
+          "doc_count": 716
+        },
+        {
+          "key": 17,
+          "doc_count": 668
+        },
+        {
+          "key": 18,
+          "doc_count": 614
+        },
+        {
+          "key": 19,
+          "doc_count": 613
+        },
+        {
+          "key": 20,
+          "doc_count": 602
+        },
+        {
+          "key": 21,
+          "doc_count": 580
+        },
+        {
+          "key": 22,
+          "doc_count": 539
+        },
+        {
+          "key": 23,
+          "doc_count": 532
+        },
+        {
+          "key": 24,
+          "doc_count": 519
+        },
+        {
+          "key": 25,
+          "doc_count": 514
+        },
+        {
+          "key": 26,
+          "doc_count": 491
+        },
+        {
+          "key": 27,
+          "doc_count": 490
+        },
+        {
+          "key": 28,
+          "doc_count": 487
+        },
+        {
+          "key": 29,
+          "doc_count": 481
+        },
+        {
+          "key": 30,
+          "doc_count": 474
+        },
+        {
+          "key": 31,
+          "doc_count": 473
+        },
+        {
+          "key": 32,
+          "doc_count": 473
+        },
+        {
+          "key": 33,
+          "doc_count": 472
+        },
+        {
+          "key": 34,
+          "doc_count": 454
+        },
+        {
+          "key": 35,
+          "doc_count": 448
+        },
+        {
+          "key": 36,
+          "doc_count": 437
+        },
+        {
+          "key": 37,
+          "doc_count": 434
+        },
+        {
+          "key": 38,
+          "doc_count": 432
+        },
+        {
+          "key": 39,
+          "doc_count": 422
+        },
+        {
+          "key": 40,
+          "doc_count": 414
+        },
+        {
+          "key": 41,
+          "doc_count": 410
+        },
+        {
+          "key": 42,
+          "doc_count": 405
+        },
+        {
+          "key": 43,
+          "doc_count": 399
+        },
+        {
+          "key": 44,
+          "doc_count": 397
+        },
+        {
+          "key": 45,
+          "doc_count": 394
+        },
+        {
+          "key": 46,
+          "doc_count": 393
+        },
+        {
+          "key": 47,
+          "doc_count": 391
+        },
+        {
+          "key": 48,
+          "doc_count": 387
+        },
+        {
+          "key": 49,
+          "doc_count": 377
+        },
+        {
+          "key": 50,
+          "doc_count": 363
+        },
+        {
+          "key": 51,
+          "doc_count": 359
+        },
+        {
+          "key": 52,
+          "doc_count": 348
+        },
+        {
+          "key": 53,
+          "doc_count": 345
+        },
+        {
+          "key": 54,
+          "doc_count": 343
+        },
+        {
+          "key": 55,
+          "doc_count": 339
+        },
+        {
+          "key": 56,
+          "doc_count": 335
+        },
+        {
+          "key": 57,
+          "doc_count": 332
+        },
+        {
+          "key": 58,
+          "doc_count": 332
+        },
+        {
+          "key": 59,
+          "doc_count": 329
+        },
+        {
+          "key": 60,
+          "doc_count": 328
+        },
+        {
+          "key": 61,
+          "doc_count": 327
+        },
+        {
+          "key": 62,
+          "doc_count": 323
+        },
+        {
+          "key": 63,
+          "doc_count": 322
+        },
+        {
+          "key": 64,
+          "doc_count": 319
+        },
+        {
+          "key": 65,
+          "doc_count": 314
+        },
+        {
+          "key": 66,
+          "doc_count": 310
+        },
+        {
+          "key": 67,
+          "doc_count": 309
+        },
+        {
+          "key": 68,
+          "doc_count": 307
+        },
+        {
+          "key": 69,
+          "doc_count": 295
+        },
+        {
+          "key": 70,
+          "doc_count": 293
+        },
+        {
+          "key": 71,
+          "doc_count": 288
+        },
+        {
+          "key": 72,
+          "doc_count": 288
+        },
+        {
+          "key": 73,
+          "doc_count": 283
+        },
+        {
+          "key": 74,
+          "doc_count": 275
+        },
+        {
+          "key": 75,
+          "doc_count": 274
+        },
+        {
+          "key": 76,
+          "doc_count": 274
+        },
+        {
+          "key": 77,
+          "doc_count": 272
+        },
+        {
+          "key": 78,
+          "doc_count": 271
+        },
+        {
+          "key": 79,
+          "doc_count": 271
+        },
+        {
+          "key": 80,
+          "doc_count": 271
+        },
+        {
+          "key": 81,
+          "doc_count": 262
+        },
+        {
+          "key": 82,
+          "doc_count": 261
+        },
+        {
+          "key": 83,
+          "doc_count": 260
+        },
+        {
+          "key": 84,
+          "doc_count": 257
+        },
+        {
+          "key": 85,
+          "doc_count": 257
+        },
+        {
+          "key": 86,
+          "doc_count": 257
+        },
+        {
+          "key": 87,
+          "doc_count": 256
+        },
+        {
+          "key": 88,
+          "doc_count": 253
+        },
+        {
+          "key": 89,
+          "doc_count": 250
+        },
+        {
+          "key": 90,
+          "doc_count": 250
+        },
+        {
+          "key": 91,
+          "doc_count": 247
+        },
+        {
+          "key": 92,
+          "doc_count": 237
+        },
+        {
+          "key": 93,
+          "doc_count": 236
+        },
+        {
+          "key": 94,
+          "doc_count": 236
+        },
+        {
+          "key": 95,
+          "doc_count": 227
+        },
+        {
+          "key": 96,
+          "doc_count": 225
+        },
+        {
+          "key": 97,
+          "doc_count": 221
+        },
+        {
+          "key": 98,
+          "doc_count": 219
+        },
+        {
+          "key": 99,
+          "doc_count": 214
+        },
+        {
+          "key": 100,
+          "doc_count": 213
+        },
+        {
+          "key": 101,
+          "doc_count": 212
+        },
+        {
+          "key": 102,
+          "doc_count": 207
+        },
+        {
+          "key": 103,
+          "doc_count": 204
+        },
+        {
+          "key": 104,
+          "doc_count": 201
+        },
+        {
+          "key": 105,
+          "doc_count": 200
+        },
+        {
+          "key": 106,
+          "doc_count": 196
+        },
+        {
+          "key": 107,
+          "doc_count": 194
+        },
+        {
+          "key": 108,
+          "doc_count": 193
+        },
+        {
+          "key": 109,
+          "doc_count": 193
+        },
+        {
+          "key": 110,
+          "doc_count": 192
+        },
+        {
+          "key": 111,
+          "doc_count": 189
+        },
+        {
+          "key": 112,
+          "doc_count": 188
+        },
+        {
+          "key": 113,
+          "doc_count": 187
+        },
+        {
+          "key": 114,
+          "doc_count": 185
+        },
+        {
+          "key": 115,
+          "doc_count": 182
+        },
+        {
+          "key": 116,
+          "doc_count": 179
+        },
+        {
+          "key": 117,
+          "doc_count": 174
+        },
+        {
+          "key": 118,
+          "doc_count": 168
+        },
+        {
+          "key": 119,
+          "doc_count": 167
+        },
+        {
+          "key": 120,
+          "doc_count": 167
+        },
+        {
+          "key": 121,
+          "doc_count": 165
+        },
+        {
+          "key": 122,
+          "doc_count": 164
+        },
+        {
+          "key": 123,
+          "doc_count": 162
+        },
+        {
+          "key": 124,
+          "doc_count": 162
+        },
+        {
+          "key": 125,
+          "doc_count": 161
+        },
+        {
+          "key": 126,
+          "doc_count": 160
+        },
+        {
+          "key": 127,
+          "doc_count": 158
+        },
+        {
+          "key": 128,
+          "doc_count": 158
+        },
+        {
+          "key": 129,
+          "doc_count": 158
+        },
+        {
+          "key": 130,
+          "doc_count": 157
+        },
+        {
+          "key": 131,
+          "doc_count": 156
+        },
+        {
+          "key": 132,
+          "doc_count": 154
+        },
+        {
+          "key": 133,
+          "doc_count": 154
+        },
+        {
+          "key": 134,
+          "doc_count": 153
+        },
+        {
+          "key": 135,
+          "doc_count": 152
+        },
+        {
+          "key": 136,
+          "doc_count": 151
+        },
+        {
+          "key": 137,
+          "doc_count": 151
+        },
+        {
+          "key": 138,
+          "doc_count": 148
+        },
+        {
+          "key": 139,
+          "doc_count": 147
+        },
+        {
+          "key": 140,
+          "doc_count": 146
+        },
+        {
+          "key": 141,
+          "doc_count": 146
+        },
+        {
+          "key": 142,
+          "doc_count": 144
+        },
+        {
+          "key": 143,
+          "doc_count": 142
+        },
+        {
+          "key": 144,
+          "doc_count": 140
+        },
+        {
+          "key": 145,
+          "doc_count": 138
+        },
+        {
+          "key": 146,
+          "doc_count": 130
+        },
+        {
+          "key": 147,
+          "doc_count": 128
+        },
+        {
+          "key": 148,
+          "doc_count": 125
+        },
+        {
+          "key": 149,
+          "doc_count": 125
+        },
+        {
+          "key": 150,
+          "doc_count": 123
+        },
+        {
+          "key": 151,
+          "doc_count": 123
+        },
+        {
+          "key": 152,
+          "doc_count": 122
+        },
+        {
+          "key": 153,
+          "doc_count": 120
+        },
+        {
+          "key": 154,
+          "doc_count": 116
+        },
+        {
+          "key": 155,
+          "doc_count": 107
+        },
+        {
+          "key": 156,
+          "doc_count": 107
+        },
+        {
+          "key": 157,
+          "doc_count": 106
+        },
+        {
+          "key": 158,
+          "doc_count": 106
+        },
+        {
+          "key": 159,
+          "doc_count": 104
+        },
+        {
+          "key": 160,
+          "doc_count": 103
+        },
+        {
+          "key": 161,
+          "doc_count": 103
+        },
+        {
+          "key": 162,
+          "doc_count": 102
+        },
+        {
+          "key": 163,
+          "doc_count": 99
+        },
+        {
+          "key": 164,
+          "doc_count": 99
+        },
+        {
+          "key": 165,
+          "doc_count": 98
+        },
+        {
+          "key": 166,
+          "doc_count": 97
+        },
+        {
+          "key": 167,
+          "doc_count": 97
+        },
+        {
+          "key": 168,
+          "doc_count": 96
+        },
+        {
+          "key": 169,
+          "doc_count": 95
+        },
+        {
+          "key": 170,
+          "doc_count": 94
+        },
+        {
+          "key": 171,
+          "doc_count": 93
+        },
+        {
+          "key": 172,
+          "doc_count": 91
+        },
+        {
+          "key": 173,
+          "doc_count": 91
+        },
+        {
+          "key": 174,
+          "doc_count": 89
+        },
+        {
+          "key": 175,
+          "doc_count": 89
+        },
+        {
+          "key": 176,
+          "doc_count": 88
+        },
+        {
+          "key": 177,
+          "doc_count": 87
+        },
+        {
+          "key": 178,
+          "doc_count": 82
+        },
+        {
+          "key": 179,
+          "doc_count": 80
+        },
+        {
+          "key": 180,
+          "doc_count": 77
+        },
+        {
+          "key": 181,
+          "doc_count": 76
+        },
+        {
+          "key": 182,
+          "doc_count": 76
+        },
+        {
+          "key": 183,
+          "doc_count": 74
+        },
+        {
+          "key": 184,
+          "doc_count": 74
+        },
+        {
+          "key": 185,
+          "doc_count": 71
+        },
+        {
+          "key": 186,
+          "doc_count": 70
+        },
+        {
+          "key": 187,
+          "doc_count": 69
+        },
+        {
+          "key": 188,
+          "doc_count": 68
+        },
+        {
+          "key": 189,
+          "doc_count": 65
+        },
+        {
+          "key": 190,
+          "doc_count": 64
+        },
+        {
+          "key": 191,
+          "doc_count": 61
+        },
+        {
+          "key": 192,
+          "doc_count": 60
+        },
+        {
+          "key": 193,
+          "doc_count": 60
+        },
+        {
+          "key": 194,
+          "doc_count": 59
+        },
+        {
+          "key": 195,
+          "doc_count": 49
+        },
+        {
+          "key": 196,
+          "doc_count": 49
+        },
+        {
+          "key": 197,
+          "doc_count": 49
+        },
+        {
+          "key": 198,
+          "doc_count": 47
+        },
+        {
+          "key": 199,
+          "doc_count": 38
+        },
+        {
+          "key": 200,
+          "doc_count": 33
+        }
+      ]
+    }
+  }
+}

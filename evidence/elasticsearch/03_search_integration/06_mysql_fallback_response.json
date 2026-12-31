@@ -1,0 +1,30 @@
+﻿{
+    "captured_at_utc":  "2026-12-30T21:06:06.6464191Z",
+    "process_configuration":  "ELASTICSEARCH_SEARCH_ENABLED=true; ELASTICSEARCH_URL=http://127.0.0.1:1 for this process only",
+    "request":  {
+                    "method":  "GET",
+                    "path":  "/api/stores/abbott-munoz-kids-190/products?q=Signature%20Silk%20Planter"
+                },
+    "response":  {
+                     "store":  {
+                                   "id":  190,
+                                   "tenant_id":  10,
+                                   "name":  "Abbott-Munoz Kids",
+                                   "slug":  "abbott-munoz-kids-190",
+                                   "currency":  "USD"
+                               },
+                     "data":  [
+                                  {
+                                      "id":  59433,
+                                      "sku":  "SKU-190-00001",
+                                      "title":  "Signature Silk Planter",
+                                      "category":  "Garden",
+                                      "price":  "20.39",
+                                      "stock_qty":  688
+                                  }
+                              ],
+                     "page":  1,
+                     "per_page":  20,
+                     "total":  1
+                 }
+}

@@ -1,0 +1,11 @@
+Authoritative MySQL vs Elasticsearch parity (read-only)
+Products total: MySQL 60001 | Elasticsearch 60001
+Active products: MySQL 57078 | Elasticsearch 57078
+Inactive products: MySQL 2923 | Elasticsearch 2923
+Distinct tenants: MySQL 180 | Elasticsearch cardinality 180 (approximate aggregation; value happens to match)
+Distinct stores: MySQL 200 | Elasticsearch cardinality 200 (approximate aggregation; value happens to match)
+Average product price (Elasticsearch): 37.593866935551
+Total stock quantity (Elasticsearch): 22031620
+Out-of-stock products (Elasticsearch): 4726
+Interactive filter sample tenant_id=1: Elasticsearch 2619 | MySQL 2619
+Interactive filter sample store_id=1: Elasticsearch 2543 | MySQL 2543

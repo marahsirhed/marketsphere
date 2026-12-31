@@ -1,0 +1,7 @@
+First checkout: 201
+Checkout latency: 31.97 ms
+Repeated checkout: 200
+Same order ID: PASS
+Stock: 8 -> 7 -> 7
+No double deduction: PASS
+IDEMPOTENCY TEST: PASS

@@ -1,0 +1,17 @@
+﻿mysql_count=60001
+elasticsearch_count=60001
+count_parity=true
+group_pairs=200
+group_mismatches=0
+group_sum=60001
+sample_records=3
+sample_field_mismatches=0
+tenant_1_count=2619
+tenant_1_store_1_count=2543
+idempotency=verified
+tenant_aggregate_groups=180
+tenant_aggregate_mismatches=0
+store_aggregate_groups=200
+store_aggregate_mismatches=0
+tenant_product_sum=60001
+store_product_sum=60001

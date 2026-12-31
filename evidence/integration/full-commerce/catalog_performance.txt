@@ -1,0 +1,20 @@
+
+=== Store directory ===
+Iterations: 20
+Average: 10.88 ms
+P95: 15.65 ms
+Maximum: 32.74 ms
+
+=== Store page ===
+Iterations: 20
+Average: 24.38 ms
+P95: 31.57 ms
+Maximum: 31.65 ms
+
+=== Product search ===
+Iterations: 20
+Average: 18.70 ms
+P95: 30.77 ms
+Maximum: 35.11 ms
+
+CATALOG PERFORMANCE TESTS: PASS

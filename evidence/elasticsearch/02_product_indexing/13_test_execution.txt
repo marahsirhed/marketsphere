@@ -1,0 +1,4 @@
+﻿Focused test suites:
+- Importer feature tests: 2 passed, 12 assertions.
+- Mapping validation unit tests: 5 passed; cover reordered equivalents, Elasticsearch float canonicalization, incompatible field type/value, and list order.
+- Test process: PHP 8.3.38; PDO SQLite DLL enabled only for the isolated test process.

@@ -1,0 +1,9 @@
+Store synchronization
+
+Added reusable store index/delete methods in ElasticsearchService:
+- indexStore
+- deleteStore
+
+No store mutation endpoints or raw SQL store writes exist in the current repository.
+The reconciliation command reconciles every MySQL store and removes obsolete store IDs.
+Public store visibility has no write path or visibility field in the inspected application, so no visibility mutation was invented.

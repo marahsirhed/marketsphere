@@ -1,0 +1,120 @@
+{
+    "kibana_version": "8.17.0",
+    "data_view_id": "marketsphere-products",
+    "visualizations": [
+        {
+            "id": "marketsphere-products-total",
+            "title": "Total Products",
+            "created": false,
+            "updated": true
+        },
+        {
+            "id": "marketsphere-products-active",
+            "title": "Active Products",
+            "created": false,
+            "updated": true
+        },
+        {
+            "id": "marketsphere-products-inactive",
+            "title": "Inactive Products",
+            "created": false,
+            "updated": true
+        },
+        {
+            "id": "marketsphere-products-status",
+            "title": "Active versus Inactive Products",
+            "created": false,
+            "updated": true
+        },
+        {
+            "id": "marketsphere-products-category",
+            "title": "Products by Category",
+            "created": false,
+            "updated": true
+        },
+        {
+            "id": "marketsphere-products-average-price",
+            "title": "Average Product Price",
+            "created": false,
+            "updated": true
+        },
+        {
+            "id": "marketsphere-products-price-distribution",
+            "title": "Product Price Distribution",
+            "created": false,
+            "updated": true
+        },
+        {
+            "id": "marketsphere-products-total-stock",
+            "title": "Total Stock Quantity",
+            "created": false,
+            "updated": true
+        },
+        {
+            "id": "marketsphere-products-out-of-stock",
+            "title": "Out-of-Stock Products",
+            "created": false,
+            "updated": true
+        },
+        {
+            "id": "marketsphere-tenants-unique",
+            "title": "Unique Tenants (approx.)",
+            "created": false,
+            "updated": true
+        },
+        {
+            "id": "marketsphere-stores-unique",
+            "title": "Unique Stores (approx.)",
+            "created": false,
+            "updated": true
+        },
+        {
+            "id": "marketsphere-tenants-products",
+            "title": "Total Products",
+            "created": false,
+            "updated": true
+        },
+        {
+            "id": "marketsphere-tenants-top-tenants",
+            "title": "Top 10 Tenants by Product Count",
+            "created": false,
+            "updated": true
+        },
+        {
+            "id": "marketsphere-tenants-top-stores",
+            "title": "Top 10 Stores by Product Count",
+            "created": false,
+            "updated": true
+        },
+        {
+            "id": "marketsphere-tenants-inventory",
+            "title": "Inventory Distribution per Tenant",
+            "created": false,
+            "updated": true
+        },
+        {
+            "id": "marketsphere-tenants-average-price",
+            "title": "Average Product Price per Tenant",
+            "created": false,
+            "updated": true
+        }
+    ],
+    "dashboards": [
+        {
+            "id": "marketsphere-product-catalog-analytics",
+            "title": "MarketSphere — Product Catalog Analytics",
+            "created": false,
+            "updated": true,
+            "panel_count": 9,
+            "control_count": 0
+        },
+        {
+            "id": "marketsphere-multi-tenant-analytics",
+            "title": "MarketSphere — Multi-Tenant Analytics",
+            "created": false,
+            "updated": true,
+            "panel_count": 7,
+            "control_count": 2
+        }
+    ]
+}

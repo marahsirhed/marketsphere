@@ -1,0 +1,8 @@
+benchmark,workload,before_ms,after_ms,latency_reduction_pct,speedup_factor,partitions_accessed_after,partitions_pruned_after,access_type_before,access_type_after,actual_index_entries_or_rows_before_approx,actual_index_entries_or_rows_after_approx,results_match,notes
+B01,"Store activity, 31 days",194,797,-310.82,0.2434,2,25,range,index,285381,3280000,yes,285381 matching events; full covering index scan after pruning
+B02,"Store activity, one day",5.92,5.71,3.55,1.0368,1,26,range,range,8583,8583,yes,8583 matching events
+B03,"Store activity, six months",1112,3628,-226.26,0.3065,6,21,range,index,1610000,13400000,yes,~1.61M matching events; full covering index scan after pruning
+B04,Global daily analytics,8173,484,94.08,16.8864,1,26,index,index,44000000,2350000,yes,71052 matching events
+B05,Session timeline without date,0.164,0.253,-54.27,0.6482,27,0,ref,ref,5,5,yes,5 events
+B06,Unique product views without date,121,178,-47.11,0.6798,27,0,ref,ref,84937,84937,yes,76045 distinct sessions
+B07,Date-filtered session,0.0265,0.094,-254.72,0.2819,2,25,range,range,4,4,yes,4 events with exclusive upper bound; corrected inclusive result has 5

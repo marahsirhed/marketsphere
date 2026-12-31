@@ -1,0 +1,34 @@
+
+=== Latest order ===
+-> Aggregate: max(orders.created_at)  (cost=45610 rows=1) (actual time=1169..1169 rows=1 loops=1)
+    -> Filter: (orders.tenant_id = 2)  (cost=39715 rows=58945) (actual time=4.01..1154 rows=307900 loops=1)
+        -> Index lookup on orders using idx_orders_store_status_created (store_id=2)  (cost=39715 rows=589446) (actual time=4..1140 rows=307900 loops=1)
+
+
+=== Dashboard summary ===
+-> Aggregate: count(0), count((case when (orders.`status` in ('paid','fulfilled','shipped','delivered')) then 1 end)), sum((case when (orders.`status` in ('paid','fulfilled','shipped','delivered')) then orders.total else 0 end)), avg((case when (orders.`status` in ('paid','fulfilled','shipped','delivered')) then orders.total end))  (cost=14048 rows=1) (actual time=34.1..34.1 rows=1 loops=1)
+    -> Filter: ((orders.currency = 'JOD') and (orders.tenant_id = 2))  (cost=14017 rows=311) (actual time=0.492..26.9 rows=16073 loops=1)
+        -> Index range scan on orders using idx_orders_store_created over (store_id = 2 AND '2026-08-14 00:00:00' <= created_at < '2026-09-13 00:00:00'), with index condition: ((orders.store_id = 2) and (orders.created_at >= TIMESTAMP'2026-08-14 00:00:00') and (orders.created_at < TIMESTAMP'2026-09-13 00:00:00'))  (cost=14017 rows=31108) (actual time=0.489..25.5 rows=16073 loops=1)
+
+
+=== Daily sales ===
+-> Sort: `DATE(created_at)`  (actual time=37.1..37.1 rows=30 loops=1)
+    -> Table scan on <temporary>  (actual time=37..37 rows=30 loops=1)
+        -> Aggregate using temporary table  (actual time=37..37 rows=30 loops=1)
+            -> Filter: ((orders.currency = 'JOD') and (orders.tenant_id = 2))  (cost=14017 rows=311) (actual time=0.52..28.1 rows=16073 loops=1)
+                -> Index range scan on orders using idx_orders_store_created over (store_id = 2 AND '2026-08-14 00:00:00' <= created_at < '2026-09-13 00:00:00'), with index condition: ((orders.store_id = 2) and (orders.created_at >= TIMESTAMP'2026-08-14 00:00:00') and (orders.created_at < TIMESTAMP'2026-09-13 00:00:00'))  (cost=14017 rows=31108) (actual time=0.518..26.3 rows=16073 loops=1)
+
+
+=== Top products ===
+-> Limit: 10 row(s)  (actual time=221..221 rows=10 loops=1)
+    -> Sort: product_sales DESC, p.id, limit input to 10 row(s) per chunk  (actual time=221..221 rows=10 loops=1)
+        -> Table scan on <temporary>  (actual time=220..220 rows=1528 loops=1)
+            -> Aggregate using temporary table  (actual time=220..220 rows=1528 loops=1)
+                -> Nested loop inner join  (cost=6858 rows=1.76) (actual time=0.777..186 rows=34141 loops=1)
+                    -> Nested loop inner join  (cost=6821 rows=35.1) (actual time=0.756..151 rows=34141 loops=1)
+                        -> Filter: ((o.currency = 'JOD') and (o.tenant_id = 2))  (cost=6449 rows=143) (actual time=0.658..35.8 rows=14310 loops=1)
+                            -> Index range scan on o using idx_orders_store_status_created over (store_id = 2 AND status = 'paid' AND '2026-08-14 00:00:00' <= created_at < '2026-09-13 00:00:00') OR (store_id = 2 AND status = 'fulfilled' AND '2026-08-14 00:00:00' <= created_at < '2026-09-13 00:00:00') OR (2 more), with index condition: ((o.store_id = 2) and (o.created_at >= TIMESTAMP'2026-08-14 00:00:00') and (o.created_at < TIMESTAMP'2026-09-13 00:00:00') and (o.`status` in ('paid','fulfilled','shipped','delivered')))  (cost=6449 rows=14310) (actual time=0.656..32.9 rows=14310 loops=1)
+                        -> Filter: (oi.tenant_id = 2)  (cost=2.36 rows=0.245) (actual time=0.00722..0.00793 rows=2.39 loops=14310)
+                            -> Index lookup on oi using fk_items_order (order_id=o.id)  (cost=2.36 rows=2.45) (actual time=0.0071..0.0077 rows=2.39 loops=14310)
+                    -> Filter: ((p.tenant_id = 2) and (p.store_id = 2))  (cost=0.948 rows=0.05) (actual time=877e-6..921e-6 rows=1 loops=34141)
+                        -> Single-row index lookup on p using PRIMARY (id=oi.product_id)  (cost=0.948 rows=1) (actual time=765e-6..779e-6 rows=1 loops=34141)

@@ -1,0 +1,2 @@
+﻿marketsphere-elasticsearch cpu=1.32% memory=1.212GiB / 1.5GiB memory_percent=80.80%
+marketsphere-kibana cpu=91.96% memory=582.4MiB / 1GiB memory_percent=56.88%

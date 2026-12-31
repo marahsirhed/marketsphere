@@ -1,0 +1,16 @@
+﻿refresh=completed after final indexing run
+elasticsearch_document_count=60001
+mysql_count_before=60001
+mysql_count_after=60001
+count_parity=true
+mysql_tenant_store_groups=200
+elasticsearch_tenant_store_groups=200
+grouped_product_sum=60001
+tenant_store_group_mismatches=0
+tenant_filter=tenant_id 1; expected_hits=2619; actual_hits=2619; sample_hits_isolated=True
+store_filter=tenant_id 1 AND store_id 1; expected_hits=2543; actual_hits=2543; sample_hits_isolated=True
+sample_products=3
+sample_field_parity=all 11 checked fields match for all samples
+idempotency=final rerun complete; count remains equal to MySQL
+tenant_totals=180 groups; mismatches=0; total=60001
+store_totals=200 groups; mismatches=0; total=60001

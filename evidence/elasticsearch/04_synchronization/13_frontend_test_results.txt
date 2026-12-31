@@ -1,0 +1,9 @@
+Frontend test results
+
+npm test -- --run:
+- 5 test files passed.
+- 31 tests passed; 0 failures, 0 skipped.
+
+npm run build:
+- passed
+- 1624 modules transformed

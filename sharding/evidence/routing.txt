@@ -1,0 +1,7 @@
+Tenant 1 -> Shard 1 -> MySQL server 102
+Tenant 2 -> Shard 0 -> MySQL server 101
+Tenant 3 -> Shard 1 -> MySQL server 102
+Tenant 4 -> Shard 0 -> MySQL server 101
+Tenant 5 -> Shard 1 -> MySQL server 102
+Tenant 6 -> Shard 0 -> MySQL server 101
+LIVE SHARD ROUTING: PASS

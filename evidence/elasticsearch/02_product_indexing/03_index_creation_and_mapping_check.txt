@@ -1,0 +1,7 @@
+﻿index=marketsphere-full-products
+existing_index_reused=true
+service_validation=passed on all assistant-captured runs; final rerun is recorded in 24_final_idempotency_run.txt
+number_of_shards=1
+number_of_replicas=0
+mapping_fields=10
+Elasticsearch serializes price.scaling_factor as 100.0; local JSON decodes it as integer 100

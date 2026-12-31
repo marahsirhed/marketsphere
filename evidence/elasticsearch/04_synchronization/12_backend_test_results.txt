@@ -1,0 +1,29 @@
+Backend test results
+
+PHP syntax:
+- ElasticsearchService.php: passed
+- MerchantProductController.php: passed
+- ShopperCheckoutController.php: passed
+- SearchReconcile.php: passed
+- AppServiceProvider.php: passed
+
+Full backend suite:
+- 38 tests passed.
+- 181 assertions.
+- 0 failures.
+- 0 skipped.
+
+Test database isolation:
+- phpunit.xml explicitly sets DB_CONNECTION=sqlite and DB_DATABASE=:memory:.
+- Test run additionally forced those variables in the process environment.
+- No tests connected to shopdb_full.
+- An ephemeral test APP_KEY was set only for the test process; no .env file was edited.
+
+Focused synchronization and reconciliation subset:
+- 15 tests passed.
+- 42 assertions.
+
+Actual Elasticsearch integration:
+- Used unique temporary product/store indexes and an in-memory SQLite database.
+- Verified direct index/update/activation/deactivation, committed stock synchronization, rollback isolation, reconciliation repair/deletion/idempotency and tenant/store/active query scope.
+- Temporary indexes were removed after the run.

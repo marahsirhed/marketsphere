@@ -1,0 +1,10 @@
+﻿Captured at UTC: 2026-12-30T21:05:03.1085673Z
+Store: abbott-munoz-kids-190 (store_id=190, tenant_id=10)
+Active product count from empty-query MySQL path: 63
+Title, fuzzy, exact SKU and partial SKU returned product ID 59433.
+Category matches: 2; price-range matches: 1.
+Cushion price-sort result count: 4; prices verified ascending.
+Planter page totals: 4 / 4; page IDs: 59433, 59437.
+No-result total: 0; inactive-title total: 0.
+Client scope override retained store_id=190 and tenant_id=10.
+All 13 live API cases passed.

@@ -1,0 +1,53 @@
+{
+    "kibana_url": "http://localhost:5601",
+    "kibana_version": "8.17.0",
+    "created_by_this_run": false,
+    "data_view": {
+        "id": "marketsphere-products",
+        "name": "MarketSphere Products",
+        "title": "marketsphere-full-products",
+        "time_field_name": null,
+        "required_fields": {
+            "id": {
+                "present": true,
+                "type": "number",
+                "aggregatable": true
+            },
+            "tenant_id": {
+                "present": true,
+                "type": "number",
+                "aggregatable": true
+            },
+            "store_id": {
+                "present": true,
+                "type": "number",
+                "aggregatable": true
+            },
+            "category": {
+                "present": true,
+                "type": "string",
+                "aggregatable": true
+            },
+            "price": {
+                "present": true,
+                "type": "number",
+                "aggregatable": true
+            },
+            "stock_qty": {
+                "present": true,
+                "type": "number",
+                "aggregatable": true
+            },
+            "is_active": {
+                "present": true,
+                "type": "boolean",
+                "aggregatable": true
+            },
+            "created_at": {
+                "present": true,
+                "type": "date",
+                "aggregatable": true
+            }
+        }
+    }
+}

@@ -1,0 +1,8 @@
+MarketSphere | Checkpoint 2 | Product indexing
+
+QUERY / COMMAND
+GET /marketsphere-full-products/_count
+
+REPORTED RESULT
+Count: 60001
+(User-confirmed count; full raw response was not supplied.)

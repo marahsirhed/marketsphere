@@ -1,0 +1,10 @@
+=== SHARD 0 ===
+101	16fce9fa-0472-11f2-bd19-00155d15e352
+Tenants	90
+Stores	100
+Orders	10000
+=== SHARD 1 ===
+102	1f479dd3-0472-11f2-83cc-00155d15e352
+Tenants	90
+Stores	100
+Orders	10000

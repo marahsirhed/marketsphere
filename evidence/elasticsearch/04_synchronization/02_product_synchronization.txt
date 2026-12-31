@@ -1,0 +1,15 @@
+Product synchronization
+
+Modified:
+- MerchantProductController::store
+- MerchantProductController::update
+- MerchantProductController::stock
+- ElasticsearchService::indexProduct
+- ElasticsearchService::indexProducts
+
+Behavior:
+- Uses deterministic Elasticsearch _id = MySQL product id.
+- Reads authoritative MySQL values after commit.
+- Product create, update, activation/deactivation, and stock adjustment register after-commit callbacks.
+- Inactive products remain indexed with is_active=false; only rows genuinely absent from MySQL cause document deletion.
+- Elasticsearch exceptions are caught and logged; successful MySQL operations remain successful.

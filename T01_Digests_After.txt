@@ -1,0 +1,140 @@
+*************************** 1. row ***************************
+   exec_count: 319
+    total_sec: 169.7876
+      avg_sec: 0.5322
+rows_examined: 62936422
+    rows_sent: 5984
+  DIGEST_TEXT: SELECT /*+ MAX_EXECUTION_TIME (?) */ DATE ( `created_at` ) AS `d` , COUNT ( * ) AS `orders_` , SUM ( `total` ) AS `revenue` FROM `orders` WHERE `created_at` >= DATE_SUB ( ? , INTERVAL ? SQL_TSI_DAY ) AND STATUS IN (...) GROUP BY `d` ORDER BY `d`
+*************************** 2. row ***************************
+   exec_count: 653
+    total_sec: 121.3908
+      avg_sec: 0.1859
+rows_examined: 21869950
+    rows_sent: 6530
+  DIGEST_TEXT: SELECT /*+ MAX_EXECUTION_TIME (?) */ `p` . `id` , `p` . `title` , SUM ( `oi` . `quantity` ) AS `qty` FROM `orders` `o` JOIN `order_items` `oi` ON `oi` . `order_id` = `o` . `id` JOIN `products` `p` ON `p` . `id` = `oi` . `product_id` WHERE `o` . `store_id` = ? AND `o` . `created_at` >= DATE_SUB ( ? , INTERVAL ? SQL_TSI_DAY ) GROUP BY `p` . `id` , `p` . `title` ORDER BY `qty` DESC LIMIT ?
+*************************** 3. row ***************************
+   exec_count: 154
+    total_sec: 40.7332
+      avg_sec: 0.2645
+rows_examined: 1168621
+    rows_sent: 154
+  DIGEST_TEXT: SELECT /*+ MAX_EXECUTION_TIME (?) */ COUNT ( * ) FROM EVENTS `e` WHERE `e` . `store_id` = ? AND `e` . `event_type` = ? AND `e` . `occurred_at` >= DATE_SUB ( ? , INTERVAL ? SQL_TSI_DAY ) AND NOT EXISTS ( SELECT ? FROM EVENTS `x` WHERE `x` . `session_id` = `e` . `session_id` AND `x` . `event_type` = ? )
+*************************** 4. row ***************************
+   exec_count: 1283
+    total_sec: 30.9215
+      avg_sec: 0.0241
+rows_examined: 6040948
+    rows_sent: 1283
+  DIGEST_TEXT: SELECT /*+ MAX_EXECUTION_TIME (?) */ COUNT ( * ) , SUM ( `total` ) , AVG ( `total` ) FROM `orders` WHERE `store_id` = ? AND `created_at` >= DATE_SUB ( ? , INTERVAL ? SQL_TSI_DAY )
+*************************** 5. row ***************************
+   exec_count: 1027
+    total_sec: 23.1745
+      avg_sec: 0.0226
+rows_examined: 3209813
+    rows_sent: 19408
+  DIGEST_TEXT: SELECT /*+ MAX_EXECUTION_TIME (?) */ `id` , `email` , `first_name` , `last_name` FROM `customers` WHERE `store_id` = ? AND `last_name` LIKE ? LIMIT ?
+*************************** 6. row ***************************
+   exec_count: 340
+    total_sec: 16.7437
+      avg_sec: 0.0492
+rows_examined: 5697915
+    rows_sent: 2377
+  DIGEST_TEXT: SELECT /*+ MAX_EXECUTION_TIME (?) */ `event_type` , COUNT ( * ) FROM EVENTS WHERE `store_id` = ? AND `occurred_at` >= DATE_SUB ( ? , INTERVAL ? SQL_TSI_DAY ) GROUP BY `event_type`
+*************************** 7. row ***************************
+   exec_count: 2891
+    total_sec: 11.0481
+      avg_sec: 0.0038
+rows_examined: 77925
+    rows_sent: 57840
+  DIGEST_TEXT: SELECT /*+ MAX_EXECUTION_TIME (?) */ `id` , `order_number` , STATUS , `total` , `created_at` FROM `orders` WHERE `store_id` = ? ORDER BY `created_at` DESC LIMIT ?
+*************************** 8. row ***************************
+   exec_count: 672
+    total_sec: 7.8265
+      avg_sec: 0.0116
+rows_examined: 28597
+    rows_sent: 28597
+  DIGEST_TEXT: SELECT /*+ MAX_EXECUTION_TIME (?) */ `id` , `order_number` , `total` , `created_at` FROM `orders` WHERE `store_id` = ? AND `shipping_city` = ? ORDER BY `created_at` DESC LIMIT ?
+*************************** 9. row ***************************
+   exec_count: 4646
+    total_sec: 7.5342
+      avg_sec: 0.0016
+rows_examined: 22266
+    rows_sent: 11133
+  DIGEST_TEXT: SELECT /*+ MAX_EXECUTION_TIME (?) */ `oi` . `id` , `oi` . `quantity` , `oi` . `unit_price` , `oi` . `line_total` , `p` . `title` , `p` . `sku` FROM `order_items` `oi` JOIN `products` `p` ON `p` . `id` = `oi` . `product_id` WHERE `oi` . `order_id` = ?
+*************************** 10. row ***************************
+   exec_count: 2303
+    total_sec: 6.1331
+      avg_sec: 0.0027
+rows_examined: 18090
+    rows_sent: 8907
+  DIGEST_TEXT: SELECT /*+ MAX_EXECUTION_TIME (?) */ `id` , `order_number` , STATUS , `total` , `created_at` FROM `orders` WHERE `customer_id` = ? ORDER BY `created_at` DESC LIMIT ?
+*************************** 11. row ***************************
+   exec_count: 2604
+    total_sec: 3.9562
+      avg_sec: 0.0015
+rows_examined: 2502
+    rows_sent: 2502
+  DIGEST_TEXT: SELECT /*+ MAX_EXECUTION_TIME (?) */ `id` , `provider` , STATUS , `amount` , `created_at` FROM `payments` WHERE `order_id` = ?
+*************************** 12. row ***************************
+   exec_count: 5848
+    total_sec: 3.5126
+      avg_sec: 0.0006
+rows_examined: 5848
+    rows_sent: 5848
+  DIGEST_TEXT: SELECT /*+ MAX_EXECUTION_TIME (?) */ `id` , `order_number` , STATUS , `total` , `currency` , `created_at` FROM `orders` WHERE `id` = ?
+*************************** 13. row ***************************
+   exec_count: 1629
+    total_sec: 2.9113
+      avg_sec: 0.0018
+rows_examined: 74426
+    rows_sent: 74426
+  DIGEST_TEXT: SELECT /*+ MAX_EXECUTION_TIME (?) */ `id` , `order_number` , `total` , `created_at` FROM `orders` WHERE `store_id` = ? AND STATUS = ? AND `created_at` >= DATE_SUB ( ? , INTERVAL ? SQL_TSI_DAY ) ORDER BY `created_at` DESC LIMIT ?
+*************************** 14. row ***************************
+   exec_count: 3334
+    total_sec: 1.4349
+      avg_sec: 0.0004
+rows_examined: 3334
+    rows_sent: 3334
+  DIGEST_TEXT: SELECT /*+ MAX_EXECUTION_TIME (?) */ `id` , `title` , `price` , `stock_qty` FROM `products` WHERE `store_id` = ? AND `sku` = ?
+*************************** 15. row ***************************
+   exec_count: 1056
+    total_sec: 1.302
+      avg_sec: 0.0012
+rows_examined: 4758
+    rows_sent: 4758
+  DIGEST_TEXT: SELECT /*+ MAX_EXECUTION_TIME (?) */ `id` , `event_type` , `product_id` , `occurred_at` FROM EVENTS WHERE `session_id` = ? ORDER BY `occurred_at`
+*************************** 16. row ***************************
+   exec_count: 2642
+    total_sec: 1.2275
+      avg_sec: 0.0005
+rows_examined: 2642
+    rows_sent: 2642
+  DIGEST_TEXT: SELECT /*+ MAX_EXECUTION_TIME (?) */ `id` , `first_name` , `last_name` , `city` FROM `customers` WHERE `store_id` = ? AND `email` = ?
+*************************** 17. row ***************************
+   exec_count: 1918
+    total_sec: 1.0944
+      avg_sec: 0.0006
+rows_examined: 1918
+    rows_sent: 1918
+  DIGEST_TEXT: SELECT /*+ MAX_EXECUTION_TIME (?) */ `id` , `store_id` , STATUS , `total` , `created_at` FROM `orders` WHERE `order_number` = ?
+*************************** 18. row ***************************
+   exec_count: 312
+    total_sec: 0.9903
+      avg_sec: 0.0032
+rows_examined: 79526
+    rows_sent: 312
+  DIGEST_TEXT: SELECT /*+ MAX_EXECUTION_TIME (?) */ COUNT ( DISTINCTROW `session_id` ) FROM EVENTS WHERE `product_id` = ? AND `event_type` = ?
+*************************** 19. row ***************************
+   exec_count: 1982
+    total_sec: 0.7695
+      avg_sec: 0.0004
+rows_examined: 1982
+    rows_sent: 1982
+  DIGEST_TEXT: SELECT /*+ MAX_EXECUTION_TIME (?) */ `id` , NAME , `currency` FROM `stores` WHERE `slug` = ?
+*************************** 20. row ***************************
+   exec_count: 306
+    total_sec: 0.0885
+      avg_sec: 0.0003
+rows_examined: 0
+    rows_sent: 0
+  DIGEST_TEXT: SELECT /*+ MAX_EXECUTION_TIME (?) */ `store_id` , COUNT ( * ) AS `n` , SUM ( `amount` ) AS `refunded` FROM `payments` WHERE STATUS = ? AND `created_at` >= DATE_SUB ( ? , INTERVAL ? SQL_TSI_DAY ) GROUP BY `store_id` ORDER BY `refunded` DESC LIMIT ?
