@@ -14,7 +14,7 @@ async function me() {
 async function login(credentials) {
   if (DEMO_MODE) return api.post(ENDPOINTS.auth.login, credentials);
   const r = await api.post(ENDPOINTS.auth.login, {
-    ...(credentials.role === "admin" ? {} : { store_slug: credentials.store_slug }),
+    ...(credentials.role !== "admin" && credentials.store_slug ? { store_slug: credentials.store_slug } : {}),
     email: credentials.email,
     password: credentials.password,
     role: credentials.role === "customer" ? "shopper" : credentials.role,
@@ -31,15 +31,20 @@ export const authService = {
   register: async (payload) => {
     if (DEMO_MODE) return api.post(ENDPOINTS.auth.register, payload);
     if (payload.password !== payload.password_confirmation) throw new Error("Passwords do not match.");
+    const role = payload.role === "customer" ? "shopper" : (payload.role || "shopper");
+    if (!["shopper", "merchant"].includes(role)) throw new Error("Invalid account type.");
+    const storeSlug = role === "merchant" ? payload.new_store_slug : payload.store_slug;
     await api.post(ENDPOINTS.auth.register, {
-      store_slug: payload.store_slug,
-      first_name: payload.first_name,
-      last_name: payload.last_name,
+      role,
+      store_slug: storeSlug,
+      ...(role === "merchant"
+        ? { store_name: payload.store_name, currency: payload.currency.toUpperCase() }
+        : { first_name: payload.first_name, last_name: payload.last_name }),
       email: payload.email,
       password: payload.password,
       country_code: payload.country_code.toUpperCase(),
     });
-    return login({ ...payload, role: "shopper" });
+    return login({ email: payload.email, password: payload.password, role, store_slug: storeSlug });
   },
   logout: async () => {
     if (DEMO_MODE) return api.post(ENDPOINTS.auth.logout, {});

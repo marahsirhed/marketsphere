@@ -44,7 +44,7 @@ class AccountAuth
         } else {
             $account = DB::selectOne(
                 'SELECT a.id, a.email, a.role, a.store_id,
-                        a.customer_id, s.tenant_id
+                        a.customer_id, s.tenant_id, s.slug AS store_slug
                  FROM app_accounts a
                  JOIN stores s ON s.id = a.store_id
                  LEFT JOIN customers c

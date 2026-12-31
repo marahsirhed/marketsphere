@@ -13,6 +13,9 @@ export function AuthForm({ onSuccess, stores = [], selected = null }) {
       last_name: "",
       store_slug: selected?.slug || "",
       role: "shopper",
+      store_name: "",
+      new_store_slug: "",
+      currency: "JOD",
       country_code: "PS",
       email: "",
       password: "",
@@ -46,7 +49,12 @@ export function AuthForm({ onSuccess, stores = [], selected = null }) {
     try {
       const user = register
         ? await createAccount(form)
-        : await login(form);
+        : await login(DEMO_MODE ? form : {
+            email: form.email,
+            password: form.password,
+            role: form.role,
+            ...(form.role === "merchant" ? { store_slug: form.store_slug } : {}),
+          });
       await onSuccess(user);
     } catch (e) {
       setError(e);
@@ -72,6 +80,7 @@ export function AuthForm({ onSuccess, stores = [], selected = null }) {
           className={register ? "active" : ""}
           onClick={() => {
             setRegister(true);
+            if (form.role === "admin") field("role", "shopper");
             setError(null);
           }}
         >
@@ -81,30 +90,42 @@ export function AuthForm({ onSuccess, stores = [], selected = null }) {
       <ErrorBox error={error} />
       {!DEMO_MODE && (
         <>
-          {(register || form.role !== "admin") && <Field label="Store">
-            <input required list="auth-stores" value={form.store_slug}
-              onChange={(e) => field("store_slug", e.target.value)}
-              placeholder="Store slug" />
-            <datalist id="auth-stores">
-              {stores.map((s) => <option key={s.id} value={s.slug}>{s.name}</option>)}
-            </datalist>
-          </Field>}
-          {!register && <Field label="Account type">
+          <Field label="Account type">
             <select value={form.role} onChange={(e) => field("role", e.target.value)}>
               <option value="shopper">Shopper</option>
               <option value="merchant">Merchant</option>
-              <option value="admin">Administrator</option>
+              {!register && <option value="admin">Administrator</option>}
             </select>
-          </Field>}
-          {register && <>
+          </Field>
+          {((register && form.role === "shopper") || (!register && form.role === "merchant")) && (
+            <Field label={register ? "Shopping store" : "Store"}>
+              <input required list="auth-stores" value={form.store_slug}
+                onChange={(e) => field("store_slug", e.target.value)}
+                placeholder="Existing store slug" />
+              <datalist id="auth-stores">
+                {stores.map((s) => <option key={s.id} value={s.slug}>{s.name}</option>)}
+              </datalist>
+            </Field>
+          )}
+          {register && form.role === "shopper" && <>
             <Field label="First name" required maxLength={60} value={form.first_name}
               onChange={(e) => field("first_name", e.target.value)} />
             <Field label="Last name" required maxLength={60} value={form.last_name}
               onChange={(e) => field("last_name", e.target.value)} />
-            <Field label="Country code (two letters)" required maxLength={2}
-              pattern="[A-Za-z]{2}" value={form.country_code}
-              onChange={(e) => field("country_code", e.target.value.toUpperCase())} />
           </>}
+          {register && form.role === "merchant" && <>
+            <Field label="New store name" required maxLength={120} value={form.store_name}
+              onChange={(e) => field("store_name", e.target.value)} />
+            <Field label="New store slug" required maxLength={120} value={form.new_store_slug}
+              onChange={(e) => field("new_store_slug", e.target.value)}
+              pattern="[a-z0-9]+(?:-[a-z0-9]+)*" placeholder="my-new-store" />
+            <Field label="Currency (three letters)" required maxLength={3}
+              pattern="[A-Za-z]{3}" value={form.currency}
+              onChange={(e) => field("currency", e.target.value.toUpperCase())} />
+          </>}
+          {register && <Field label="Country code (two letters)" required maxLength={2}
+            pattern="[A-Za-z]{2}" value={form.country_code}
+            onChange={(e) => field("country_code", e.target.value.toUpperCase())} />}
         </>
       )}
       {register && DEMO_MODE && (

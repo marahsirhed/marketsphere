@@ -221,6 +221,15 @@ function AppContent() {
     );
     if (authenticated.role === "merchant") go("/merchant");
     else if (authenticated.role === "admin") go("/admin");
+    else if (!DEMO_MODE && authenticated.role === "customer" && authenticated.store_slug) {
+      try {
+        const store = stores.find((item) => item.slug === authenticated.store_slug)
+          || await storeService.get(authenticated.store_slug);
+        selectStore(store);
+      } catch {
+        notify("Signed in. Please open your account's store from Our stores.", "error");
+      }
+    }
   };
   const logout = async () => {
     try {

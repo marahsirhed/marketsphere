@@ -12,7 +12,7 @@ class SessionController extends Controller
     public function login(Request $request)
     {
         $data = $request->validate([
-            'store_slug' => 'required_unless:role,admin|nullable|string|max:120',
+            'store_slug' => 'required_if:role,merchant|nullable|string|max:120',
             'email' => 'required|email|max:190',
             'password' => 'required|string|max:64',
             'role' => 'required|in:shopper,merchant,admin'
@@ -25,11 +25,34 @@ class SessionController extends Controller
                  FROM app_admin_accounts WHERE email = ?",
                 [$data['email']]
             );
+        } elseif ($data['role'] === 'shopper' && empty($data['store_slug'])) {
+            // Shopper accounts remain store-scoped; never pick an arbitrary tenant.
+            $account = null;
+            if (strlen($data['password']) <= 72) {
+                $candidates = DB::select(
+                    'SELECT a.id, a.email, a.password_hash, a.role, a.store_id,
+                            a.customer_id, s.tenant_id, s.slug AS store_slug
+                     FROM app_accounts a
+                     JOIN stores s ON s.id = a.store_id
+                     WHERE a.email = ? AND a.role = ?',
+                    [$data['email'], 'shopper']
+                );
+                foreach ($candidates as $candidate) {
+                    if (Hash::check($data['password'], $candidate->password_hash)) {
+                        if ($account !== null) {
+                            return response()->json([
+                                'message' => 'These credentials match multiple shopper accounts. Contact support.'
+                            ], 409);
+                        }
+                        $account = $candidate;
+                    }
+                }
+            }
         } else {
             $account = DB::selectOne(
                 'SELECT a.id, a.email, a.password_hash,
                         a.role, a.store_id, a.customer_id,
-                        s.tenant_id
+                        s.tenant_id, s.slug AS store_slug
                  FROM app_accounts a
                  JOIN stores s ON s.id = a.store_id
                  WHERE s.slug = ?
