@@ -14,6 +14,8 @@ export const ENDPOINTS = Object.freeze({
   }),
   profile: endpoint("VITE_PROFILE_PATH", "/profile"),
   stores: endpoint("VITE_STORES_PATH", "/stores"),
+  searchProducts: endpoint("VITE_SEARCH_PRODUCTS_PATH", "/search/products"),
+  searchStores: endpoint("VITE_SEARCH_STORES_PATH", "/search/stores"),
   health: endpoint("VITE_HEALTH_PATH", "/health"),
   products: endpoint("VITE_PRODUCTS_PATH", "/products"),
   cart: endpoint("VITE_CART_PATH", "/cart"),

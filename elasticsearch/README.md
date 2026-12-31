@@ -335,6 +335,69 @@ parameters. A separate process with an unreachable Elasticsearch URL
 returned the same actual product via MySQL fallback. Formal search-performance
 comparisons remain for Checkpoint 6.
 
+## Checkpoint 3.1 — global discovery
+
+The store directory now has a separate Elasticsearch index named
+`marketsphere-full-stores`, defined in `store-mapping.json`. It indexes only
+the public store-directory fields (`id`, `name`, `slug`, `currency`, and
+`created_at`) plus `tenant_id` for internal record integrity. Search responses
+are hydrated from MySQL and omit the tenant identifier. The existing public
+store directory exposes all stores and the schema has no visibility column, so
+global discovery follows that same current public-store rule.
+
+Create and populate the store index from the backend directory:
+
+```powershell
+Set-Location backend
+php artisan marketsphere:store-index --batch-size=100
+```
+
+The command creates the index if missing, otherwise strictly validates the
+mapping and shard/replica settings, then upserts each MySQL store using its
+primary key as the deterministic Elasticsearch document ID. Re-running it is
+safe and does not create duplicate documents. It never deletes or recreates an
+index and does not synchronize removals or later changes automatically.
+
+`ELASTICSEARCH_STORE_INDEX` and `ELASTICSEARCH_STORE_BATCH_SIZE` configure the
+index name and batch size. `ELASTICSEARCH_SEARCH_ENABLED` controls both
+Elasticsearch shopper search and global discovery; it remains opt-in by
+default. Search timeouts and the maximum result window use the existing
+`ELASTICSEARCH_SEARCH_TIMEOUT`,
+`ELASTICSEARCH_SEARCH_CONNECT_TIMEOUT`, and
+`ELASTICSEARCH_SEARCH_MAX_RESULT_WINDOW` settings.
+
+The global APIs are:
+
+```text
+GET /api/search/products?q=lamp&page=1&per_page=20
+GET /api/search/stores?q=north&page=1&per_page=20
+```
+
+Global product search uses fuzzy title matches, exact and substring SKU
+matches, relevance scoring, optional category and price filters, and bounded
+pagination. Store search uses fuzzy store-name matching. Both preserve the
+existing `data`, `page`, `per_page`, and `total` response shape. MySQL remains
+authoritative: product results are restricted to active records and current
+product/store rows, and store results are checked against current store rows.
+Changed or missing indexed match fields trigger the MySQL fallback. If search
+is disabled, Elasticsearch is unavailable/invalid, or a request exceeds the
+configured result window, the relevant MySQL `LIKE` implementation is used.
+The MySQL fallback is substring-based and cannot reproduce Elasticsearch
+fuzzy matching. As with Checkpoint 3, changes are not synchronized into the
+index automatically; re-run the store and product indexing commands after
+source changes.
+
+The live marketplace offers a "This store / All stores" product-search scope.
+The store directory has a debounced search field and paginates matching stores.
+Ordinary browsing and the existing store-specific API remain on their prior
+paths; a global product query returns the store summary needed by existing
+product cards and uses the existing cart/store restrictions.
+
+Automated coverage and reproducible commands are in
+[`../evidence/elasticsearch/03_1_global_discovery/`](../evidence/elasticsearch/03_1_global_discovery/).
+Live index creation and production-data verification are recorded separately
+there; do not treat mocked tests as live Elasticsearch or MySQL evidence.
+
 ## Stop services
 
 ```bash
@@ -372,5 +435,6 @@ implemented.
 
 Checkpoint 3: opt-in Elasticsearch shopper search with MySQL fallback,
 authoritative result validation and tenant/store isolation is implemented.
-Product synchronization, formal performance benchmarking and analytics
-dashboards remain future checkpoints.
+Checkpoint 3.1: store indexing and global product/store discovery are
+implemented. Product/store synchronization, formal performance benchmarking
+and analytics dashboards remain future checkpoints.

@@ -12,73 +12,106 @@ class ElasticsearchService
 {
     public function productIndexExists(): bool
     {
+        return $this->indexExists($this->productIndexName());
+    }
+
+    public function storeIndexExists(): bool
+    {
+        return $this->indexExists($this->storeIndexName());
+    }
+
+    public function indexExists(string $index): bool
+    {
         $response = $this->send(
-            fn (PendingRequest $request) => $request->get($this->productIndexPath()),
-            'Checking the product index'
+            fn (PendingRequest $request) => $request->get($this->indexPath($index)),
+            'Checking the configured index'
         );
 
         if ($response->status() === 404) {
             return false;
         }
 
-        $this->assertSuccessful($response, 'Checking the product index');
+        $this->assertSuccessful($response, 'Checking the configured index');
 
         return true;
     }
 
     public function createProductIndex(array $definition): void
     {
+        $this->createIndex($this->productIndexName(), $definition);
+    }
+
+    public function createStoreIndex(array $definition): void
+    {
+        $this->createIndex($this->storeIndexName(), $definition);
+    }
+
+    public function createIndex(string $index, array $definition): void
+    {
         $response = $this->send(
             fn (PendingRequest $request) => $request->put(
-                $this->productIndexPath(),
+                $this->indexPath($index),
                 $definition
             ),
-            'Creating the product index'
+            'Creating the configured index'
         );
-        $body = $this->assertSuccessful($response, 'Creating the product index');
+        $body = $this->assertSuccessful($response, 'Creating the configured index');
 
         if (($body['acknowledged'] ?? false) !== true) {
             throw new RuntimeException(
-                'Elasticsearch did not acknowledge product index creation.'
+                'Elasticsearch did not acknowledge index creation.'
             );
         }
     }
 
     public function validateProductIndex(array $definition): void
     {
-        $index = $this->productIndexName();
+        $this->validateIndex($this->productIndexName(), $definition);
+    }
+
+    public function validateStoreIndex(array $definition): void
+    {
+        $this->validateIndex($this->storeIndexName(), $definition);
+    }
+
+    public function validateIndex(string $index, array $definition): void
+    {
         $mappingResponse = $this->send(
             fn (PendingRequest $request) => $request->get(
-                $this->productIndexPath().'/_mapping'
+                $this->indexPath($index).'/_mapping'
             ),
-            'Reading the product index mapping'
+            'Reading the index mapping'
         );
         $mappingBody = $this->assertSuccessful(
             $mappingResponse,
-            'Reading the product index mapping'
+            'Reading the index mapping'
         );
         $actualMapping = $mappingBody[$index]['mappings'] ?? null;
         $expectedMapping = $definition['mappings'] ?? null;
 
-        if (!is_array($actualMapping)
-            || !is_array($expectedMapping)
+        if (! is_array($actualMapping)
+            || ! is_array($expectedMapping)
             || $this->normalizeMapping($actualMapping)
                 !== $this->normalizeMapping($expectedMapping)) {
+            $message = $index === (string) config('elasticsearch.product_index')
+                ? 'The existing product index mapping does not match product-mapping.json.'
+                : "The existing index mapping for '$index' does not match its mapping definition.";
+
             throw new RuntimeException(
-                'The existing product index mapping does not match product-mapping.json.'
+                $message
             );
         }
 
         $settingsResponse = $this->send(
             fn (PendingRequest $request) => $request->get(
-                $this->productIndexPath().'/_settings',
+                $this->indexPath($index).'/_settings',
                 ['flat_settings' => 'true']
             ),
-            'Reading the product index settings'
+            'Reading the index settings'
         );
         $settingsBody = $this->assertSuccessful(
             $settingsResponse,
-            'Reading the product index settings'
+            'Reading the index settings'
         );
         $actualSettings = $settingsBody[$index]['settings'] ?? [];
         $expectedSettings = $definition['settings'] ?? [];
@@ -87,7 +120,7 @@ class ElasticsearchService
             if ((string) ($actualSettings["index.$setting"] ?? '')
                 !== (string) ($expectedSettings[$setting] ?? '')) {
                 throw new RuntimeException(
-                    "The existing product index setting '$setting' does not match product-mapping.json."
+                    "The existing index setting '$setting' does not match its mapping definition."
                 );
             }
         }
@@ -106,7 +139,7 @@ class ElasticsearchService
             'Sending the product bulk request'
         );
 
-        if (!isset($body['items']) || !is_array($body['items'])) {
+        if (! isset($body['items']) || ! is_array($body['items'])) {
             throw new RuntimeException(
                 'Elasticsearch returned an invalid bulk response without item results.'
             );
@@ -117,9 +150,19 @@ class ElasticsearchService
 
     public function searchProducts(array $definition): array
     {
+        return $this->searchIndex($this->productIndexName(), $definition);
+    }
+
+    public function searchStores(array $definition): array
+    {
+        return $this->searchIndex($this->storeIndexName(), $definition);
+    }
+
+    public function searchIndex(string $index, array $definition): array
+    {
         $requestedSize = $definition['size'] ?? null;
 
-        if (!is_int($requestedSize) || $requestedSize < 1) {
+        if (! is_int($requestedSize) || $requestedSize < 1) {
             throw new RuntimeException(
                 'A positive product search page size is required.'
             );
@@ -127,17 +170,17 @@ class ElasticsearchService
 
         $response = $this->send(
             fn (PendingRequest $request) => $request->post(
-                $this->productIndexPath().'/_search',
+                $this->indexPath($index).'/_search',
                 $definition
             ),
-            'Searching the product index',
+            'Searching the index',
             (int) config('elasticsearch.search_timeout', 3),
             (int) config('elasticsearch.search_connect_timeout', 1)
         );
         $body = $this->assertSuccessful($response, 'Searching the product index');
         $hits = $body['hits'] ?? null;
 
-        if (!is_array($hits)) {
+        if (! is_array($hits)) {
             throw new RuntimeException(
                 'Elasticsearch returned an invalid product search response.'
             );
@@ -157,7 +200,7 @@ class ElasticsearchService
             );
         }
 
-        if ($totalValue < 0 || !is_array($hits['hits'] ?? null)) {
+        if ($totalValue < 0 || ! is_array($hits['hits'] ?? null)) {
             throw new RuntimeException(
                 'Elasticsearch returned an invalid product search response.'
             );
@@ -174,7 +217,7 @@ class ElasticsearchService
         $seen = [];
 
         foreach ($hits['hits'] as $hit) {
-            if (!is_array($hit)) {
+            if (! is_array($hit)) {
                 throw new RuntimeException(
                     'Elasticsearch returned an invalid product search hit.'
                 );
@@ -182,9 +225,9 @@ class ElasticsearchService
 
             $id = $hit['_id'] ?? null;
 
-            if ((!is_string($id) && !is_int($id))
-                || !ctype_digit((string) $id)
-                || !is_array($hit['_source'] ?? null)) {
+            if ((! is_string($id) && ! is_int($id))
+                || ! ctype_digit((string) $id)
+                || ! is_array($hit['_source'] ?? null)) {
                 throw new RuntimeException(
                     'Elasticsearch returned an invalid product search hit.'
                 );
@@ -224,8 +267,7 @@ class ElasticsearchService
         string $description,
         ?int $timeout = null,
         ?int $connectTimeout = null
-    ): Response
-    {
+    ): Response {
         try {
             return $operation($this->request($timeout, $connectTimeout));
         } catch (ConnectionException $exception) {
@@ -240,8 +282,7 @@ class ElasticsearchService
     private function request(
         ?int $timeout = null,
         ?int $connectTimeout = null
-    ): PendingRequest
-    {
+    ): PendingRequest {
         $url = rtrim((string) config('elasticsearch.url'), '/');
         $timeout ??= (int) config('elasticsearch.timeout');
         $connectTimeout ??= (int) config('elasticsearch.connect_timeout', 5);
@@ -274,7 +315,7 @@ class ElasticsearchService
 
     private function assertSuccessful(Response $response, string $description): array
     {
-        if (!$response->successful()) {
+        if (! $response->successful()) {
             $reason = $response->json('error.reason');
             $message = "$description failed with HTTP {$response->status()}";
 
@@ -287,7 +328,7 @@ class ElasticsearchService
 
         $body = $response->json();
 
-        if (!is_array($body)) {
+        if (! is_array($body)) {
             throw new RuntimeException(
                 "$description returned an invalid JSON response."
             );
@@ -300,7 +341,7 @@ class ElasticsearchService
     {
         $index = (string) config('elasticsearch.product_index');
 
-        if (!preg_match('/^[a-z0-9][a-z0-9._-]*$/', $index)) {
+        if (! preg_match('/^[a-z0-9][a-z0-9._-]*$/', $index)) {
             throw new RuntimeException(
                 'The configured Elasticsearch product index name is invalid.'
             );
@@ -309,9 +350,28 @@ class ElasticsearchService
         return $index;
     }
 
-    private function productIndexPath(): string
+    private function storeIndexName(): string
     {
-        return '/'.rawurlencode($this->productIndexName());
+        $index = (string) config('elasticsearch.store_index', 'marketsphere-full-stores');
+
+        if (! preg_match('/^[a-z0-9][a-z0-9._-]*$/', $index)) {
+            throw new RuntimeException(
+                'The configured Elasticsearch store index name is invalid.'
+            );
+        }
+
+        return $index;
+    }
+
+    private function indexPath(string $index): string
+    {
+        if (! preg_match('/^[a-z0-9][a-z0-9._-]*$/', $index)) {
+            throw new RuntimeException(
+                'The configured Elasticsearch index name is invalid.'
+            );
+        }
+
+        return '/'.rawurlencode($index);
     }
 
     private function normalizeMapping(array $value): array
@@ -329,7 +389,7 @@ class ElasticsearchService
             $value['scaling_factor'] = (float) $value['scaling_factor'];
         }
 
-        if (!array_is_list($value)) {
+        if (! array_is_list($value)) {
             ksort($value);
         }
 

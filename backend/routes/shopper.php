@@ -3,6 +3,12 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\ShopperCatalogController;
 
+Route::get('/search/products',
+    [ShopperCatalogController::class, 'globalProducts']);
+
+Route::get('/search/stores',
+    [ShopperCatalogController::class, 'searchStores']);
+
 Route::get('/stores',
     [ShopperCatalogController::class, 'stores']);
 

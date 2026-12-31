@@ -776,6 +776,29 @@ img {
   justify-content: space-between;
   gap: 15px;
 }
+.search-scope {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: #fff;
+}
+.search-scope button {
+  border: 0;
+  border-radius: 3px;
+  padding: 0 10px;
+  min-height: 33px;
+  color: #7a8275;
+  background: transparent;
+  font-size: 10px;
+  cursor: pointer;
+}
+.search-scope button.selected {
+  color: #fff;
+  background: var(--forest);
+}
 .search-input {
   display: flex;
   align-items: center;
@@ -1212,6 +1235,16 @@ img {
 }
 .stores-page .page-heading > p {
   margin: auto;
+}
+.stores-search {
+  width: min(100%, 440px);
+  margin: 0 auto 28px;
+}
+.store-search-status {
+  margin: -15px 0 20px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 12px;
 }
 .store-detail-grid {
   display: grid;
@@ -3884,6 +3917,10 @@ img {
   }
   .search-sort {
     gap: 8px;
+    flex-wrap: wrap;
+  }
+  .search-scope {
+    flex: 0 0 100%;
   }
   .search-input {
     width: auto;

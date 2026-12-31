@@ -48,6 +48,36 @@ it("maps real store and product pagination and category text", async () => {
   expect(r.data[0]).toMatchObject({ name: "Bag", stock: 3, category: { name: "Home" }, currency: "JOD" });
 });
 
+it("uses global discovery endpoints and preserves store context", async () => {
+  const fetch = vi.fn()
+    .mockResolvedValueOnce(response({
+      data: [{
+        id: 55, title: "Bag", category: "Home", price: "15.00", stock_qty: 3,
+        store: { id: 8, slug: "north-studio", name: "North Studio", currency: "JOD" },
+      }],
+      page: 1, per_page: 20, total: 1,
+    }))
+    .mockResolvedValueOnce(response({
+      data: [{ id: 8, slug: "north-studio", name: "North Studio", currency: "JOD" }],
+      page: 1, per_page: 20, total: 1,
+    }));
+  vi.stubGlobal("fetch", fetch);
+
+  const products = await productService.list({
+    global_search: true, q: "Bag", page: 1,
+  });
+  expect(fetch.mock.calls[0][0]).toContain("/api/search/products?");
+  expect(products.data[0]).toMatchObject({
+    name: "Bag",
+    store: { slug: "north-studio", name: "North Studio" },
+    currency: "JOD",
+  });
+
+  const stores = await storeService.search("North");
+  expect(fetch.mock.calls[1][0]).toContain("/api/search/stores?q=North");
+  expect(stores.last_page).toBe(1);
+});
+
 it("clears expired authentication after a protected 401", async () => {
   setToken(fakeToken);
   vi.stubGlobal("fetch", vi.fn().mockResolvedValue(response({ message: "Unauthenticated" }, 401)));

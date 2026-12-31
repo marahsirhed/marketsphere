@@ -1,0 +1,19 @@
+MarketSphere Checkpoint 3.1 automated verification
+
+Backend:
+- PHP syntax checks: passed for the modified controller, service, and store index command.
+- Laravel route:list --path=search: registered GET api/search/products and GET api/search/stores.
+- Pint formatting check: passed for modified PHP files.
+- PHPUnit: 28 tests passed, 152 assertions, 0 failures (1.670 seconds).
+- Test database used in-memory SQLite with the local pdo_sqlite DLL loaded for the PHP process.
+- The full PHPUnit run used a process-local test APP_KEY; no .env or credential value was changed.
+
+Frontend:
+- Vitest: 5 test files passed, 31 tests passed (3.25 seconds).
+- Vite production build: passed (2.39 seconds).
+
+Coverage added for global product and store search, fuzzy query construction,
+MySQL hydration, inactive/stale product fallback, unavailable/disabled
+Elasticsearch fallback, endpoint response compatibility, and repeatable store
+index upserts with deterministic IDs. Elasticsearch responses are mocked in
+automated tests; these results are not live cluster or production-data evidence.

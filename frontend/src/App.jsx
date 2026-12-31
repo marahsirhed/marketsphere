@@ -88,6 +88,7 @@ function AppContent() {
     [categories, setCategories] = useState([]),
     [category, setCategory] = useState(""),
     [search, setSearch] = useState(""),
+    [globalSearch, setGlobalSearch] = useState(false),
     [debounced, setDebounced] = useState(""),
     [sort, setSort] = useState("newest"),
     [page, setPage] = useState(1),
@@ -139,7 +140,7 @@ function AppContent() {
   }, [search]);
   useEffect(() => {
     setPage(1);
-  }, [selected, category, debounced, sort]);
+  }, [selected, category, debounced, sort, globalSearch]);
   useEffect(() => {
     if (!selected) {
       setCategories([]);
@@ -170,6 +171,7 @@ function AppContent() {
           sort,
           store_id: selected?.id,
           ...(!DEMO_MODE ? { store_slug: (selected || stores[0])?.slug } : {}),
+          global_search: !DEMO_MODE && globalSearch && Boolean(debounced),
           category_id: category || undefined,
           q: debounced || undefined,
         },
@@ -191,7 +193,7 @@ function AppContent() {
       ignore = true;
       controller.abort();
     };
-  }, [selected, stores, category, debounced, sort, page, refresh]);
+  }, [selected, stores, category, debounced, sort, page, refresh, globalSearch]);
   const go = (path) => {
     if (view === path) {
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -199,6 +201,7 @@ function AppContent() {
   };
   const selectStore = (store) => {
     setSelected(store);
+    setGlobalSearch(false);
     setCategory("");
     setSearch("");
     setPage(1);
@@ -443,6 +446,8 @@ function AppContent() {
                   setSelected={setSelected}
                   search={search}
                   setSearch={setSearch}
+                  globalSearch={globalSearch}
+                  setGlobalSearch={setGlobalSearch}
                   searchRef={searchRef}
                   sort={sort}
                   setSort={setSort}

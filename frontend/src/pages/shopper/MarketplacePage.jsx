@@ -28,6 +28,8 @@ export function MarketplacePage({
   setSelected,
   search,
   setSearch,
+  globalSearch,
+  setGlobalSearch,
   searchRef,
   sort,
   setSort,
@@ -227,6 +229,26 @@ export function MarketplacePage({
             ))}
           </div>
           <div className="search-sort">
+            {!DEMO_MODE && (
+              <div className="search-scope" role="group" aria-label="Search scope">
+                <button
+                  type="button"
+                  className={!globalSearch ? "selected" : ""}
+                  aria-pressed={!globalSearch}
+                  onClick={() => setGlobalSearch(false)}
+                >
+                  This store
+                </button>
+                <button
+                  type="button"
+                  className={globalSearch ? "selected" : ""}
+                  aria-pressed={globalSearch}
+                  onClick={() => setGlobalSearch(true)}
+                >
+                  All stores
+                </button>
+              </div>
+            )}
             <label className="search-input">
               <Search size={17} />
               <input
@@ -234,7 +256,7 @@ export function MarketplacePage({
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search something good…"
-                aria-label="Search products"
+                aria-label={globalSearch ? "Search products in all stores" : "Search products"}
               />
               {search && (
                 <button
@@ -315,6 +337,7 @@ export function MarketplacePage({
                 className="btn-outline"
                 onClick={() => {
                   setSearch("");
+                  setGlobalSearch(false);
                   setCategory("");
                   setSelected(null);
                 }}
