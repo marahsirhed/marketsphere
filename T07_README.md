@@ -108,3 +108,22 @@ Run `python3 T07_PITR_Drill.py` and enter the local MySQL administrator password
 - `T07_PITR_Drill.py`: isolated PITR demonstration.
 - Screenshots: PITR results, successful full backup, and cron schedule with script check.
 - Keep database dumps, credentials and raw binary logs out of the public repository.
+
+## Automatic scheduled backup verification
+
+On December 30, 2026, a temporary cron entry
+automatically executed the schema-only backup check.
+
+- Scheduled execution: 19:14
+- Actual completion: 19:14:04
+- Duration: 1 second
+- Compressed size: 2.4 KiB
+- Gzip integrity: PASS
+
+The temporary schedule was removed and the original
+daily 02:00 backup schedule was preserved.
+
+This confirms automatic cron execution of the backup
+script in check mode, not a scheduled full-data backup.
+
+Evidence: evidence/t07/cron_schema_check.txt
