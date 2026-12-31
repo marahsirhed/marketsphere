@@ -28,6 +28,20 @@ Requirements: PHP 8.3, Composer, Node.js 22, npm, MySQL and Redis.
 The course database must already be loaded.
 Start MySQL and Redis before running the application.
 
+### Service ports
+
+These are the ports for the local development setup. Elasticsearch and Kibana
+are bound to loopback by the supplied Docker Compose configuration.
+
+| Component | Address | Purpose |
+|---|---|---|
+| Frontend (Vite) | `http://127.0.0.1:5173` | Shopper and merchant web app |
+| Backend (Laravel) | `http://127.0.0.1:8000` | API server |
+| Elasticsearch | `http://127.0.0.1:9200` | Search and product index |
+| Kibana | `http://127.0.0.1:5601` | Administrative analytics UI |
+| MySQL | `127.0.0.1:3307` | Windows-forwarded database port; match `DB_PORT` in `backend/.env` |
+| Redis | `127.0.0.1:6379` | Cache, sessions and cart support |
+
 Run each numbered setup section from the repository root,
 unless a different working directory is explicitly stated.
 
