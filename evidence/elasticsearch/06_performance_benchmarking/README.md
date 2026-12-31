@@ -16,6 +16,23 @@ mappings, schema, or records.
    terminates the scheduler.
 5. Ensure ports `18111` and `18112` are unused, or pass other unused ports.
 
+## Ports
+
+These are the ports used by the recorded local setup. The benchmark requires
+the backend dependencies; the existing Laravel, Vite, and Kibana interfaces
+are not used by the timed requests.
+
+| Service/process | Address | Notes |
+|---|---|---|
+| MySQL | `127.0.0.1:3307` | Windows-forwarded database port; match `DB_PORT` in the backend environment. |
+| Redis | `127.0.0.1:6379` | Backend cache/session service. |
+| Elasticsearch | `127.0.0.1:9200` | Existing product/store indexes. |
+| Kibana | `127.0.0.1:5601` | Optional for this benchmark; not queried by the script. |
+| Laravel development API | `127.0.0.1:8000` | Existing app endpoint; the benchmark starts separate temporary API processes. |
+| Vite development server | `127.0.0.1:5173` | Frontend only; not required for API measurements. |
+| Temporary MySQL-configured API | `127.0.0.1:18111` | Default `-MysqlPort`; this is not the MySQL database port. |
+| Temporary Elasticsearch-configured API | `127.0.0.1:18112` | Default `-ElasticsearchPort`; this is not the Elasticsearch service port. |
+
 The script checks its runtime database/index/feature-flag configuration using
 read-only Laravel queries. It starts two temporary PHP built-in API processes,
 with process-only `ELASTICSEARCH_SEARCH_ENABLED=false` and `true` overrides.
