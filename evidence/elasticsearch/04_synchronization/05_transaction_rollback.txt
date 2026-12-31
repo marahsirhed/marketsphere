@@ -1,0 +1,11 @@
+Transaction rollback
+
+Checkout and product stock operations use Laravel DB transaction boundaries.
+Elasticsearch callbacks are registered with DB::afterCommit.
+Elasticsearch is never called before checkout/product transaction commit.
+An exception or QueryException rollback prevents after-commit callbacks from executing.
+
+Verification:
+- PHPUnit feature test wraps a product update in an outer SQLite transaction and rolls it back; no Elasticsearch callback fires.
+- Actual Elasticsearch isolated-index test performed a committed stock transaction and a rolled-back stock transaction; the rolled-back stock value was not published.
+- These use isolated SQLite fixtures and temporary test indexes; shopdb_full was not changed.

@@ -2,12 +2,17 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\ElasticsearchService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Database\QueryException;
 
 class MerchantProductController extends Controller
 {
+    public function __construct(private ElasticsearchService $elasticsearch)
+    {
+    }
+
     private function product($account, $id)
     {
         return DB::selectOne(
@@ -138,6 +143,14 @@ class MerchantProductController extends Controller
             throw $e;
         }
 
+        DB::afterCommit(function () use ($product) {
+            try {
+                $this->elasticsearch->indexProduct((int) $product->id);
+            } catch (\Throwable $e) {
+                report($e);
+            }
+        });
+
         return response()->json($product, 201);
     }
 
@@ -176,13 +189,15 @@ class MerchantProductController extends Controller
         }
 
         try {
-            DB::update(
-                'UPDATE products SET ' . implode(', ', $fields) .
-                ' WHERE id = ? AND store_id = ? AND tenant_id = ?',
-                array_merge(array_values($data), [
-                    $id, $account->store_id, $account->tenant_id
-                ])
-            );
+            DB::transaction(function () use ($data, $account, $id, $fields) {
+                DB::update(
+                    'UPDATE products SET ' . implode(', ', $fields) .
+                    ' WHERE id = ? AND store_id = ? AND tenant_id = ?',
+                    array_merge(array_values($data), [
+                        $id, $account->store_id, $account->tenant_id
+                    ])
+                );
+            });
         } catch (QueryException $e) {
             if (($e->errorInfo[1] ?? null) == 1062) {
                 return response()->json([
@@ -192,6 +207,14 @@ class MerchantProductController extends Controller
 
             throw $e;
         }
+
+        DB::afterCommit(function () use ($id) {
+            try {
+                $this->elasticsearch->indexProduct((int) $id);
+            } catch (\Throwable $e) {
+                report($e);
+            }
+        });
 
         return response()->json($this->product($account, $id));
     }
@@ -205,7 +228,7 @@ class MerchantProductController extends Controller
         $account = $request->attributes->get('account');
         $change = (int) $data['adjustment'];
 
-        return DB::transaction(function () use ($account, $id, $change) {
+        $response = DB::transaction(function () use ($account, $id, $change) {
             $updated = DB::update(
                 'UPDATE products SET stock_qty = stock_qty + ?
                  WHERE id = ? AND store_id = ? AND tenant_id = ?
@@ -230,5 +253,17 @@ class MerchantProductController extends Controller
 
             return response()->json($product);
         });
+
+        if ($response->getStatusCode() === 200) {
+            DB::afterCommit(function () use ($id) {
+                try {
+                    $this->elasticsearch->indexProduct((int) $id);
+                } catch (\Throwable $e) {
+                    report($e);
+                }
+            });
+        }
+
+        return $response;
     }
 }

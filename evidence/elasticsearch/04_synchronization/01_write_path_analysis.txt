@@ -1,0 +1,28 @@
+MarketSphere Checkpoint 4 - Write Path Analysis
+
+Product writes
+- backend/app/Http/Controllers/MerchantProductController.php
+- store(): INSERT INTO products
+- update(): UPDATE products SET <validated fields>
+- stock(): UPDATE products SET stock_qty = stock_qty + ?
+- These paths use raw SQL; model observers are not relied upon.
+
+Checkout writes
+- backend/app/Http/Controllers/ShopperCheckoutController.php
+- placeOrder(): UPDATE products SET stock_qty = stock_qty - ? inside DB::transaction
+- all affected product IDs are registered for after-commit synchronization
+
+Store writes
+- No store INSERT, UPDATE, or DELETE operations were found in the application routes/controllers.
+- Merchant store route is read-only.
+- Limitation: direct store synchronization has service support and reconciliation coverage, but no existing store mutation endpoint can trigger it.
+
+Existing indexing
+- backend/app/Console/Commands/SearchIndexProducts.php
+- backend/app/Console/Commands/SearchIndexStores.php
+- backend/app/Services/ElasticsearchService.php
+
+Eligibility and search policy
+- Every product row, active or inactive, is indexed with its is_active value.
+- Public product-search queries continue to filter is_active=true and preserve tenant/store scope.
+- Store documents are reconciled for every existing store; no store visibility mutation or field exists in current write paths.

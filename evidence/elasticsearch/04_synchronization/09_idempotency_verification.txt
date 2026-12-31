@@ -1,0 +1,6 @@
+Idempotency verification
+
+Deterministic MySQL primary-key document IDs are used for products and stores.
+Repeated isolated live reconciliation retained the same IDs; second execution reported 0 newly indexed and 0 deleted, with existing records counted as updates.
+Cleanup checks the authoritative MySQL row before deletion.
+The configured production indexes were not written during this verification.

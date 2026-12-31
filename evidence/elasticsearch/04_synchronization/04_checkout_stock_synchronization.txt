@@ -1,0 +1,8 @@
+Checkout synchronization
+
+ShopperCheckoutController::placeOrder adds each stock-adjusted product ID to an affected-ID list.
+Inside the existing DB::transaction, affected IDs are registered with DB::afterCommit.
+After successful commit, ElasticsearchService::indexProducts rereads the active products from MySQL and bulk synchronizes their committed stock values.
+
+The callback is not registered for replayed orders.
+Elasticsearch failures are caught and reported through Laravel logging/reporting only.

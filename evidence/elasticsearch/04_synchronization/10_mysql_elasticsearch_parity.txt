@@ -1,0 +1,14 @@
+MySQL / Elasticsearch parity
+
+Read-only production parity check:
+- MySQL products: 60,001 total; 57,078 active; 2,923 inactive.
+- Elasticsearch product documents: 60,001.
+- Prior algorithm's candidates: 2,923.
+- Candidate IDs matching inactive MySQL products: 2,923.
+- Candidate IDs not inactive: 0.
+- Inactive MySQL IDs missing from Elasticsearch: 0.
+- Exact candidate/inactive set equality: yes.
+
+The corrected read-only reconciliation then reported 0 obsolete candidates.
+An isolated SQLite/temporary-index integration independently verified product/store parity and search tenant/store/active filters.
+No live MySQL business records or configured production Elasticsearch documents were changed.

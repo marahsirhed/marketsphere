@@ -1,0 +1,25 @@
+Reconciliation recovery
+
+Normal reconciliation:
+- creates missing product/store indexes using existing mappings;
+- validates existing mappings;
+- indexes/reconciles MySQL-authoritative products and stores;
+- removes documents absent from MySQL;
+- safely stops without cleanup if a MySQL/Elasticsearch read fails.
+
+Live recovery was tested only against unique temporary Elasticsearch indexes with an in-memory SQLite fixture:
+- Missing active product indexed.
+- Stale title, price, and stock corrected from SQLite.
+- Inactive product retained and represented with is_active=false.
+- Genuinely absent product and store documents removed.
+- Isolated store record indexed.
+- Second reconciliation preserved document IDs and removed no additional documents.
+
+No live reconciliation writes were made to the configured production product/store indexes or shopdb_full.
+
+Concurrency limitation:
+- Elasticsearch writes use deterministic IDs, not monotonic external versions.
+- An application update can commit after reconciliation reads a row and race its bulk write; callbacks can also complete out of order.
+- A newer authoritative value can therefore be temporarily overwritten by an older in-flight write.
+- Reconciliation re-reads current MySQL values in each indexing batch and checks existence again before obsolete deletion, while later scheduled runs converge missed/stale state.
+- Strict stale-write prevention is not guaranteed without versioned writes or an outbox, neither of which was introduced.

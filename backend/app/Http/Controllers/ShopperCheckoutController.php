@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\ElasticsearchService;
 use App\Services\ShopperCart;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -9,7 +10,10 @@ use Illuminate\Database\QueryException;
 
 class ShopperCheckoutController extends Controller
 {
-    public function __construct(private ShopperCart $cart)
+    public function __construct(
+        private ShopperCart $cart,
+        private ElasticsearchService $elasticsearch
+    )
     {
     }
 
@@ -157,6 +161,7 @@ class ShopperCheckoutController extends Controller
 
         $lines = [];
         $total = 0;
+        $affectedProductIds = [];
 
         foreach ($cartItems as $id => $qty) {
             $qty = (int) $qty;
@@ -207,6 +212,7 @@ class ShopperCheckoutController extends Controller
                 'price' => $product->price,
                 'total' => $this->money($lineTotal)
             ];
+            $affectedProductIds[] = (int) $id;
         }
 
         $amount = $this->money($total);
@@ -251,6 +257,16 @@ class ShopperCheckoutController extends Controller
                     $line['total']
                 ]
             );
+        }
+
+        if ($affectedProductIds !== []) {
+            DB::afterCommit(function () use ($affectedProductIds) {
+                try {
+                    $this->elasticsearch->indexProducts($affectedProductIds);
+                } catch (\Throwable $e) {
+                    report($e);
+                }
+            });
         }
 
         return [
