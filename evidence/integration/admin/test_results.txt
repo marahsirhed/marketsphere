@@ -1,0 +1,15 @@
+MarketSphere - Live Admin Verification
+Database: shopdb_full
+Date: 2026-12-31
+Captured successful verification output:
+
+/admin/health no token 401 | merchant 403 | shopper 403 | admin 200: PASS
+/admin/stores no token 401 | merchant 403 | shopper 403 | admin 200: PASS
+/admin/users no token 401 | merchant 403 | shopper 403 | admin 200: PASS
+Session reload, role isolation and existing roles: PASS
+Admin logout: PASS
+ADMIN ISOLATION TEST: PASS
+
+Frontend tests: 32 passed (32)
+Production build: PASS
+Demo behavior tests: PASS

@@ -14,7 +14,7 @@ async function me() {
 async function login(credentials) {
   if (DEMO_MODE) return api.post(ENDPOINTS.auth.login, credentials);
   const r = await api.post(ENDPOINTS.auth.login, {
-    store_slug: credentials.store_slug,
+    ...(credentials.role === "admin" ? {} : { store_slug: credentials.store_slug }),
     email: credentials.email,
     password: credentials.password,
     role: credentials.role === "customer" ? "shopper" : credentials.role,

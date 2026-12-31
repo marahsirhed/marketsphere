@@ -29,19 +29,33 @@ class AccountAuth
             ], 401);
         }
 
-        $account = DB::selectOne(
-            'SELECT a.id, a.email, a.role, a.store_id,
-                    a.customer_id, s.tenant_id
-             FROM app_accounts a
-             JOIN stores s ON s.id = a.store_id
-             LEFT JOIN customers c
-               ON c.id = a.customer_id
-              AND c.store_id = a.store_id
-              AND c.tenant_id = s.tenant_id
-             WHERE a.id = ?
-             AND (a.role = "merchant" OR c.id IS NOT NULL)',
-            [$accountId]
-        );
+        if (str_starts_with((string) $accountId, 'admin:')) {
+            $adminId = substr((string) $accountId, 6);
+            if (!ctype_digit($adminId)) {
+                return response()->json(['message' => 'Unauthenticated'], 401);
+            }
+
+            $account = DB::selectOne(
+                "SELECT id, email, 'admin' AS role,
+                        NULL AS store_id, NULL AS customer_id, NULL AS tenant_id
+                 FROM app_admin_accounts WHERE id = ?",
+                [$adminId]
+            );
+        } else {
+            $account = DB::selectOne(
+                'SELECT a.id, a.email, a.role, a.store_id,
+                        a.customer_id, s.tenant_id
+                 FROM app_accounts a
+                 JOIN stores s ON s.id = a.store_id
+                 LEFT JOIN customers c
+                   ON c.id = a.customer_id
+                  AND c.store_id = a.store_id
+                  AND c.tenant_id = s.tenant_id
+                 WHERE a.id = ?
+                 AND (a.role = "merchant" OR c.id IS NOT NULL)',
+                [$accountId]
+            );
+        }
 
         if (!$account) {
             return response()->json([

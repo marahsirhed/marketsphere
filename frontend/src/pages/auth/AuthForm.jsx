@@ -81,18 +81,19 @@ export function AuthForm({ onSuccess, stores = [], selected = null }) {
       <ErrorBox error={error} />
       {!DEMO_MODE && (
         <>
-          <Field label="Store">
+          {(register || form.role !== "admin") && <Field label="Store">
             <input required list="auth-stores" value={form.store_slug}
               onChange={(e) => field("store_slug", e.target.value)}
               placeholder="Store slug" />
             <datalist id="auth-stores">
               {stores.map((s) => <option key={s.id} value={s.slug}>{s.name}</option>)}
             </datalist>
-          </Field>
+          </Field>}
           {!register && <Field label="Account type">
             <select value={form.role} onChange={(e) => field("role", e.target.value)}>
               <option value="shopper">Shopper</option>
               <option value="merchant">Merchant</option>
+              <option value="admin">Administrator</option>
             </select>
           </Field>}
           {register && <>

@@ -543,7 +543,7 @@ function AppContent() {
                 </ProtectedRoute>
               }
             />
-            {DEMO_MODE && <Route
+            <Route
               path="/admin"
               element={
                 <ProtectedRoute
@@ -564,7 +564,7 @@ function AppContent() {
                   />
                 </ProtectedRoute>
               }
-            />}
+            />
             <Route
               path="*"
               element={

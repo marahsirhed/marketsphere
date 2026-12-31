@@ -12,27 +12,36 @@ class SessionController extends Controller
     public function login(Request $request)
     {
         $data = $request->validate([
-            'store_slug' => 'required|string|max:120',
+            'store_slug' => 'required_unless:role,admin|nullable|string|max:120',
             'email' => 'required|email|max:190',
             'password' => 'required|string|max:64',
-            'role' => 'required|in:shopper,merchant'
+            'role' => 'required|in:shopper,merchant,admin'
         ]);
 
-        $account = DB::selectOne(
-            'SELECT a.id, a.email, a.password_hash,
-                    a.role, a.store_id, a.customer_id,
-                    s.tenant_id
-             FROM app_accounts a
-             JOIN stores s ON s.id = a.store_id
-             WHERE s.slug = ?
-             AND a.email = ?
-             AND a.role = ?',
-            [
-                $data['store_slug'],
-                $data['email'],
-                $data['role']
-            ]
-        );
+        if ($data['role'] === 'admin') {
+            $account = DB::selectOne(
+                "SELECT id, email, password_hash, 'admin' AS role,
+                        NULL AS store_id, NULL AS customer_id, NULL AS tenant_id
+                 FROM app_admin_accounts WHERE email = ?",
+                [$data['email']]
+            );
+        } else {
+            $account = DB::selectOne(
+                'SELECT a.id, a.email, a.password_hash,
+                        a.role, a.store_id, a.customer_id,
+                        s.tenant_id
+                 FROM app_accounts a
+                 JOIN stores s ON s.id = a.store_id
+                 WHERE s.slug = ?
+                 AND a.email = ?
+                 AND a.role = ?',
+                [
+                    $data['store_slug'],
+                    $data['email'],
+                    $data['role']
+                ]
+            );
+        }
 
         if (!$account ||
             strlen($data['password']) > 72 ||
@@ -47,7 +56,8 @@ class SessionController extends Controller
 
         $key = 'marketsphere:auth:' . hash('sha256', $token);
 
-        Redis::setex($key, 3600, (string) $account->id);
+        Redis::setex($key, 3600, $account->role === 'admin'
+            ? 'admin:' . $account->id : (string) $account->id);
 
         unset($account->password_hash);
 

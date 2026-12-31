@@ -68,3 +68,5 @@ Artisan::command('inspire', function () {
         return 0;
     }
 );
+
+require __DIR__.'/admin-console.php';

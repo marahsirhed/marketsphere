@@ -54,6 +54,7 @@ function AdminWorkspace({ notify, openModal, refresh, changed, user }) {
     stores = useData(storesRequest, refresh),
     users = useData(usersRequest, refresh);
   const toggleStore = async (store) => {
+    if (!DEMO_MODE) return;
     setBusy(`store-${store.id}`);
     try {
       await adminService.updateStore(store.id, {
@@ -68,6 +69,7 @@ function AdminWorkspace({ notify, openModal, refresh, changed, user }) {
     }
   };
   const toggleUser = async (target) => {
+    if (!DEMO_MODE) return;
     setBusy(`user-${target.id}`);
     try {
       await adminService.updateUser(target.id, { active: !target.active });
@@ -96,6 +98,8 @@ function AdminWorkspace({ notify, openModal, refresh, changed, user }) {
           </Button>
           <Button
             className="btn-dark"
+            disabled={!DEMO_MODE}
+            title={!DEMO_MODE ? "Live store creation is not enabled" : undefined}
             onClick={() => openModal({ type: "new-store" })}
           >
             <Plus size={17} /> Add store
@@ -297,8 +301,8 @@ function AdminWorkspace({ notify, openModal, refresh, changed, user }) {
                     ) : (
                       <div className="all-good">
                         <CheckCircle2 size={33} />
-                        <h3>No active alerts.</h3>
-                        <p>Keep checking metrics as traffic changes.</p>
+                        <h3>{DEMO_MODE ? "No active alerts." : "No service-check alerts."}</h3>
+                        <p>{DEMO_MODE ? "Keep checking metrics as traffic changes." : "This is a connection check, not continuous monitoring."}</p>
                       </div>
                     )}
                   </section>
@@ -314,7 +318,7 @@ function AdminWorkspace({ notify, openModal, refresh, changed, user }) {
             <div>
               <h2>Independent, together.</h2>
               <p>
-                Activating or pausing a store changes its public availability.
+                {DEMO_MODE ? "Activating or pausing a store changes its public availability." : "Live store directory. Availability changes are not supported by the current shared schema."}
               </p>
             </div>
           </div>
@@ -351,15 +355,16 @@ function AdminWorkspace({ notify, openModal, refresh, changed, user }) {
                         <td>{s.slug}</td>
                         <td>{s.currency}</td>
                         <td>
-                          <Badge status={s.status} />
+                          {DEMO_MODE ? <Badge status={s.status} /> : "Not tracked"}
                         </td>
                         <td>
                           <Button
                             className="btn-outline btn-small"
+                            disabled={!DEMO_MODE}
                             busy={busy === `store-${s.id}`}
                             onClick={() => toggleStore(s)}
                           >
-                            {s.status === "active"
+                            {!DEMO_MODE ? "Read only" : s.status === "active"
                               ? "Pause store"
                               : "Activate store"}
                           </Button>
@@ -384,7 +389,7 @@ function AdminWorkspace({ notify, openModal, refresh, changed, user }) {
             <div>
               <h2>The people behind the platform.</h2>
               <p>
-                Manage access while preserving each account’s role and store.
+                {DEMO_MODE ? "Manage access while preserving each account’s role and store." : "Live application accounts and their store scope. Account disabling is not supported by the current shared schema."}
               </p>
             </div>
           </div>
@@ -422,19 +427,19 @@ function AdminWorkspace({ notify, openModal, refresh, changed, user }) {
                         <td>{u.store_id ? `Store #${u.store_id}` : "—"}</td>
                         <td>
                           <span
-                            className={`status ${u.active ? "status-active" : "status-inactive"}`}
+                            className={`status ${DEMO_MODE ? (u.active ? "status-active" : "status-inactive") : ""}`}
                           >
-                            {u.active ? "Active" : "Inactive"}
+                            {!DEMO_MODE ? "Not tracked" : u.active ? "Active" : "Inactive"}
                           </span>
                         </td>
                         <td>
                           <Button
                             className="btn-outline btn-small"
-                            disabled={u.id === user.id}
+                            disabled={!DEMO_MODE || u.id === user.id}
                             busy={busy === `user-${u.id}`}
                             onClick={() => toggleUser(u)}
                           >
-                            {u.active ? "Deactivate" : "Reactivate"}
+                            {!DEMO_MODE ? "Read only" : u.active ? "Deactivate" : "Reactivate"}
                           </Button>
                         </td>
                       </tr>

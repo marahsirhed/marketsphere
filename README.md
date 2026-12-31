@@ -195,8 +195,11 @@ times or guarantees under concurrent production load.
 - [Full commerce tests](evidence/integration/full-commerce/)
 
 Checkout creates a pending order and does not process real
-electronic payments. Unsupported live admin and merchant-order
-management features are not represented as implemented.
+electronic payments. Live administrator authentication and read-only
+platform operations are supported. Store/account availability changes
+and merchant-order management remain unsupported.
+
+See the [Administrator setup guide](backend/docs/ADMIN.md).
 
 ## Course objectives
 
